@@ -420,23 +420,60 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'brasil_variedades_mobile_v3';
+    const STORAGE_KEY = 'brasil_variedades_mobile_v4';
     const DEFAULT_STATE = {
       products: [
+        // Papelaria
         { id: 1, name: 'Caderno 10 Matérias', aliases: 'caderno escola grande', category: 'Papelaria', cost: 11.00, price: 18.90, wholesalePrice: 15.50, stock: 16, min: 5 },
+        { id: 8, name: 'Caneta Azul Esferográfica', aliases: 'caneta bic', category: 'Papelaria', cost: 0.80, price: 2.00, wholesalePrice: 1.50, stock: 35, min: 10 },
+        { id: 11, name: 'Mochila Escolar Simples', aliases: 'mochila bolsa', category: 'Papelaria', cost: 32.00, price: 59.90, wholesalePrice: 49.00, stock: 6, min: 2 },
+        { id: 15, name: 'Caneta Preta Esferográfica', aliases: 'caneta bic preta', category: 'Papelaria', cost: 0.80, price: 2.00, wholesalePrice: 1.50, stock: 30, min: 10 },
+        { id: 16, name: 'Lápis Preto HB', aliases: 'lapis escrever escola', category: 'Papelaria', cost: 0.60, price: 1.50, wholesalePrice: 1.10, stock: 50, min: 15 },
+        { id: 17, name: 'Borracha Branca Escolar', aliases: 'borracha apagar', category: 'Papelaria', cost: 0.70, price: 1.50, wholesalePrice: 1.10, stock: 40, min: 12 },
+        { id: 18, name: 'Apontador com Depósito', aliases: 'apontador lapis', category: 'Papelaria', cost: 1.50, price: 3.50, wholesalePrice: 2.60, stock: 25, min: 8 },
+        { id: 19, name: 'Cola Branca 90g', aliases: 'cola escolar papel', category: 'Papelaria', cost: 2.20, price: 4.50, wholesalePrice: 3.50, stock: 20, min: 6 },
+        { id: 20, name: 'Caderno Brochura 96 Folhas', aliases: 'caderno pequeno capa dura', category: 'Papelaria', cost: 5.50, price: 10.90, wholesalePrice: 8.50, stock: 22, min: 6 },
+        { id: 21, name: 'Marca-Texto Amarelo', aliases: 'caneta marca texto', category: 'Papelaria', cost: 1.80, price: 4.00, wholesalePrice: 3.00, stock: 28, min: 8 },
+        { id: 22, name: 'Tesoura Escolar sem Ponta', aliases: 'tesoura cortar papel', category: 'Papelaria', cost: 3.00, price: 6.50, wholesalePrice: 5.00, stock: 18, min: 5 },
+        { id: 23, name: 'Papel Sulfite A4 (100 fls)', aliases: 'folha oficio chamex', category: 'Papelaria', cost: 6.00, price: 11.90, wholesalePrice: 9.50, stock: 15, min: 5 },
+
+        // Bazar & Utilidades
         { id: 2, name: 'Copo de Vidro Americano', aliases: 'copo vidro', category: 'Bazar & Utilidades', cost: 1.90, price: 3.50, wholesalePrice: 2.80, stock: 42, min: 12 },
+        { id: 7, name: 'Pote Plástico 1L', aliases: 'vasilha pote tampa', category: 'Bazar & Utilidades', cost: 3.40, price: 7.00, wholesalePrice: 5.50, stock: 3, min: 5 },
+        { id: 9, name: 'Garrafa Térmica 1L', aliases: 'garrafa cafe', category: 'Bazar & Utilidades', cost: 22.00, price: 38.90, wholesalePrice: 32.00, stock: 10, min: 4 },
+        { id: 13, name: 'Vassoura de Pelo Sintético', aliases: 'vassoura limpeza', category: 'Bazar & Utilidades', cost: 9.00, price: 16.50, wholesalePrice: 13.50, stock: 12, min: 4 },
+        { id: 24, name: 'Rodo de Plástico 40cm', aliases: 'rodo puxar agua limpeza', category: 'Bazar & Utilidades', cost: 8.50, price: 15.90, wholesalePrice: 12.90, stock: 10, min: 3 },
+        { id: 25, name: 'Balde Plástico 10L', aliases: 'balde agua limpeza', category: 'Bazar & Utilidades', cost: 7.00, price: 13.50, wholesalePrice: 10.90, stock: 14, min: 4 },
+        { id: 26, name: 'Pano de Prato Estampado', aliases: 'pano cozinha louca', category: 'Bazar & Utilidades', cost: 2.80, price: 6.00, wholesalePrice: 4.50, stock: 36, min: 10 },
+        { id: 27, name: 'Esponja de Aço (pacote)', aliases: 'bombril palha aco', category: 'Bazar & Utilidades', cost: 1.80, price: 3.50, wholesalePrice: 2.80, stock: 45, min: 12 },
+        { id: 28, name: 'Tábua de Corte Plástica', aliases: 'tabua carne cozinha', category: 'Bazar & Utilidades', cost: 7.50, price: 14.90, wholesalePrice: 11.90, stock: 9, min: 3 },
+        { id: 29, name: 'Jarra de Plástico 2L', aliases: 'jarra suco agua', category: 'Bazar & Utilidades', cost: 5.20, price: 10.50, wholesalePrice: 8.20, stock: 16, min: 5 },
+        { id: 30, name: 'Kit Talheres (Garfo/Faca)', aliases: 'talher colher inox', category: 'Bazar & Utilidades', cost: 12.00, price: 22.90, wholesalePrice: 18.50, stock: 11, min: 4 },
+        { id: 31, name: 'Garrafa de Água Squeeze 700ml', aliases: 'garrafa academia escola', category: 'Bazar & Utilidades', cost: 6.00, price: 12.90, wholesalePrice: 9.90, stock: 20, min: 6 },
+
+        // Elétrica / Ferramentas
         { id: 3, name: 'Lâmpada LED 9W Branca', aliases: 'lampada led', category: 'Elétrica / Ferramentas', cost: 4.50, price: 8.90, wholesalePrice: 7.00, stock: 4, min: 6 },
         { id: 4, name: 'Fita Isolante 20m', aliases: 'fita eletrica preta', category: 'Elétrica / Ferramentas', cost: 3.80, price: 7.50, wholesalePrice: 6.00, stock: 11, min: 4 },
         { id: 5, name: 'Extensão Elétrica 3m', aliases: 'extensao filtro', category: 'Elétrica / Ferramentas', cost: 8.50, price: 14.90, wholesalePrice: 12.50, stock: 8, min: 3 },
-        { id: 6, name: 'Carrinho Miniatura', aliases: 'brinquedo carro', category: 'Brinquedos', cost: 6.00, price: 12.00, wholesalePrice: 9.50, stock: 9, min: 3 },
-        { id: 7, name: 'Pote Plástico 1L', aliases: 'vasilha pote tampa', category: 'Bazar & Utilidades', cost: 3.40, price: 7.00, wholesalePrice: 5.50, stock: 3, min: 5 },
-        { id: 8, name: 'Caneta Azul Esferográfica', aliases: 'caneta bic', category: 'Papelaria', cost: 0.80, price: 2.00, wholesalePrice: 1.50, stock: 35, min: 10 },
-        { id: 9, name: 'Garrafa Térmica 1L', aliases: 'garrafa cafe', category: 'Bazar & Utilidades', cost: 22.00, price: 38.90, wholesalePrice: 32.00, stock: 10, min: 4 },
         { id: 10, name: 'Pilha Alcalina AA (cartela)', aliases: 'pilha controle', category: 'Elétrica / Ferramentas', cost: 4.20, price: 8.50, wholesalePrice: 6.80, stock: 24, min: 8 },
-        { id: 11, name: 'Mochila Escolar Simples', aliases: 'mochila bolsa', category: 'Papelaria', cost: 32.00, price: 59.90, wholesalePrice: 49.00, stock: 6, min: 2 },
+        { id: 32, name: 'Pilha Palito AAA (cartela)', aliases: 'pilha fina controle', category: 'Elétrica / Ferramentas', cost: 4.20, price: 8.50, wholesalePrice: 6.80, stock: 20, min: 8 },
+        { id: 33, name: 'Adaptador Benajmin (T)', aliases: 'benjamim tomada te', category: 'Elétrica / Ferramentas', cost: 3.20, price: 6.90, wholesalePrice: 5.20, stock: 25, min: 8 },
+        { id: 34, name: 'Trena Manual 3 Metros', aliases: 'trena medir fita', category: 'Elétrica / Ferramentas', cost: 6.50, price: 12.90, wholesalePrice: 9.90, stock: 10, min: 3 },
+        { id: 35, name: 'Cadeado Latão 30mm', aliases: 'cadeado chave seguranca', category: 'Elétrica / Ferramentas', cost: 11.50, price: 21.90, wholesalePrice: 17.50, stock: 8, min: 3 },
+        { id: 36, name: 'Cola Instantânea 20g', aliases: 'super bonder cola', category: 'Elétrica / Ferramentas', cost: 4.00, price: 8.50, wholesalePrice: 6.50, stock: 18, min: 6 },
+
+        // Brinquedos
+        { id: 6, name: 'Carrinho Miniatura', aliases: 'brinquedo carro', category: 'Brinquedos', cost: 6.00, price: 12.00, wholesalePrice: 9.50, stock: 9, min: 3 },
         { id: 12, name: 'Bola de Borracha Infantil', aliases: 'bola brinquedo', category: 'Brinquedos', cost: 5.50, price: 11.00, wholesalePrice: 8.50, stock: 14, min: 4 },
-        { id: 13, name: 'Vassoura de Pelo Sintético', aliases: 'vassoura limpeza', category: 'Bazar & Utilidades', cost: 9.00, price: 16.50, wholesalePrice: 13.50, stock: 12, min: 4 },
-        { id: 14, name: 'Fone de Ouvido com Fio', aliases: 'fone celular', category: 'Variedades / Outros', cost: 6.50, price: 15.00, wholesalePrice: 11.00, stock: 18, min: 5 }
+        { id: 37, name: 'Boneca Mini Infantil', aliases: 'boneca brinquedo menina', category: 'Brinquedos', cost: 12.00, price: 24.90, wholesalePrice: 19.90, stock: 7, min: 3 },
+        { id: 38, name: 'Kit Massinha de Modelar', aliases: 'massinha crianca brinquedo', category: 'Brinquedos', cost: 4.80, price: 9.90, wholesalePrice: 7.50, stock: 15, min: 5 },
+        { id: 39, name: 'Corda de Pular Infantil', aliases: 'corda pular exercicio', category: 'Brinquedos', cost: 4.50, price: 9.50, wholesalePrice: 7.20, stock: 12, min: 4 },
+
+        // Variedades / Outros
+        { id: 14, name: 'Fone de Ouvido com Fio', aliases: 'fone celular', category: 'Variedades / Outros', cost: 6.50, price: 15.00, wholesalePrice: 11.00, stock: 18, min: 5 },
+        { id: 40, name: 'Cabo USB Tipo-C 1m', aliases: 'cabo carregador celular', category: 'Variedades / Outros', cost: 7.00, price: 15.90, wholesalePrice: 12.00, stock: 22, min: 6 },
+        { id: 41, name: 'Guarda-Chuva Compacto', aliases: 'sombrinha chuva', category: 'Variedades / Outros', cost: 16.00, price: 29.90, wholesalePrice: 24.00, stock: 9, min: 3 },
+        { id: 42, name: 'Lanterna LED Recarregável', aliases: 'lanterna luz emergencia', category: 'Variedades / Outros', cost: 14.00, price: 26.90, wholesalePrice: 21.50, stock: 7, min: 3 }
       ],
       cart: [],
       sales: [
@@ -1473,6 +1510,7 @@
             });
           });
         const top = Object.entries(mapaProdutos).sort((a, b) => b[1] - a[1]).slice(0, 5);
+        const fullNames = top.length ? top.map(([nome]) => nome) : ['Sem vendas'];
         const ctxProd = document.getElementById('chartTopProdutos');
         if (ctxProd) {
           if (chartTopProdutosInstance) chartTopProdutosInstance.destroy();
@@ -1491,9 +1529,22 @@
               responsive: true,
               maintainAspectRatio: false,
               indexAxis: 'y',
+              onClick: (event, elements) => {
+                if (elements && elements.length > 0 && top.length > 0) {
+                  const idx = elements[0].index;
+                  const nomeCompleto = fullNames[idx];
+                  const valor = top[idx][1];
+                  showToast(`${nomeCompleto} — ${fmtBRL(valor)}`);
+                }
+              },
               plugins: {
                 legend: { display: false },
-                tooltip: { callbacks: { label: (ctx) => fmtBRL(ctx.parsed.x) } }
+                tooltip: {
+                  callbacks: {
+                    title: (items) => (items && items.length) ? fullNames[items[0].dataIndex] : '',
+                    label: (ctx) => fmtBRL(ctx.parsed.x)
+                  }
+                }
               },
               scales: {
                 x: { ticks: { font: { size: 10 }, callback: (v) => 'R$ ' + v }, grid: { color: '#e2e8f0' } },
