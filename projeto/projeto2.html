@@ -299,10 +299,14 @@
             <input id="inputEndereco" type="text" placeholder="Ex: Rua Maranhão, 245" class="mt-0.5 w-full min-h-[40px] px-3 rounded-lg border border-slate-300 bg-white text-xs font-medium" />
           </div>
           <!-- Mapa de Preview para marcar o local exato -->
-          <div class="space-y-1">
+          <div class="space-y-1.5">
             <div class="flex items-center justify-between">
-              <label class="text-[11px] font-bold text-slate-700">Marque o local no mapa</label>
+              <label class="text-[11px] font-bold text-slate-700">Buscar ou marcar o local no mapa</label>
               <span id="coordPreviewLabel" class="text-[10px] font-semibold text-[#007D2C]">Toque no mapa para marcar</span>
+            </div>
+            <div class="flex gap-1.5">
+              <input id="inputBuscaMapa" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarNoMapaPreview();}" type="text" placeholder="Ex: Av. Contorno, Açailândia" class="flex-1 min-h-[38px] px-3 rounded-lg border border-slate-300 bg-white text-xs font-medium" />
+              <button type="button" onclick="buscarNoMapaPreview()" class="min-h-[38px] px-3 rounded-lg bg-[#009E38] hover:bg-[#00B046] text-white text-xs font-extrabold whitespace-nowrap">Buscar</button>
             </div>
             <div id="mapaPreviewEntrega" class="w-full h-44 rounded-lg border border-[#B8E6C6] overflow-hidden bg-slate-100"></div>
           </div>
@@ -759,6 +763,35 @@
         } catch (err) {
           if (label) label.textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
         }
+      }
+    }
+
+    async function buscarNoMapaPreview() {
+      const input = document.getElementById('inputBuscaMapa');
+      const termo = (input ? input.value : '').trim() || (document.getElementById('inputEndereco').value || '').trim();
+      if (!termo) return showToast('Digite uma rua ou local para buscar.');
+      const label = document.getElementById('coordPreviewLabel');
+      if (label) label.textContent = 'Buscando no mapa...';
+      try {
+        const query = termo.toLowerCase().includes('açailândia') || termo.toLowerCase().includes('acailandia')
+          ? termo
+          : `${termo}, Açailândia - MA`;
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1&accept-language=pt-BR`);
+        const results = await res.json();
+        if (results && results.length > 0) {
+          const lat = parseFloat(results[0].lat);
+          const lng = parseFloat(results[0].lon);
+          if (previewMapInstance) {
+            previewMapInstance.setView([lat, lng], 16);
+          }
+          await setPreviewMarker(lat, lng, true);
+        } else {
+          if (label) label.textContent = 'Não encontrado';
+          showToast('Local não encontrado. Tente outro nome ou marque no mapa.');
+        }
+      } catch (err) {
+        if (label) label.textContent = 'Erro na busca';
+        showToast('Erro ao buscar endereço no mapa.');
       }
     }
 
