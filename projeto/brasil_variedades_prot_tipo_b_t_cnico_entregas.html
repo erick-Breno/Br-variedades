@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Brasil Variedades — Protótipo B (Técnico &amp; Entregas)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Leaflet (Mapa Integrado) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    #mapaEntregas { height: 430px; width: 100%; border-radius: 1rem; z-index: 1; }
+    @media (min-width: 1024px) { #mapaEntregas { height: 540px; } }
+    .leaflet-popup-content-wrapper { border-radius: 12px; font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 antialiased min-h-screen flex flex-col lg:flex-row">
+
+  <!-- Sidebar Executiva (Desktop) -->
+  <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-slate-950 text-slate-200 border-r border-slate-800 sticky top-0 h-screen">
+    <div class="p-4 border-b border-slate-800 flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-[#FFD100] border-2 border-[#009E38] flex items-center justify-center shrink-0">
+        <svg viewBox="0 0 64 64" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8 29L32 10L56 29" stroke="#009E38" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M16 27V50C16 51.6569 17.3431 53 19 53H45C46.6569 53 48 51.6569 48 50V27" stroke="#009E38" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="32" y="42" text-anchor="middle" fill="#009E38" font-size="14" font-weight="800" font-family="Inter, sans-serif">BR</text>
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <p class="font-extrabold text-white text-sm leading-tight truncate">Brasil Variedades</p>
+        <p class="text-[11px] font-semibold text-[#FFD100] leading-tight">Gestão &amp; Logística</p>
+      </div>
+    </div>
+
+    <nav class="p-3 space-y-1 flex-1">
+      <button onclick="switchTab('venda')" data-tab="venda" class="nav-side w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-[#009E38] text-white transition-all">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        PDV / Nova Venda
+      </button>
+      <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-side w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-900 transition-all">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Dashboard Técnico
+      </button>
+      <button onclick="switchTab('entregas')" data-tab="entregas" class="nav-side w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-900 transition-all">
+        <span class="flex items-center gap-3">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Mapa &amp; Entregas
+        </span>
+        <span id="badgeEntregasSide" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#FFD100] text-slate-950">0</span>
+      </button>
+      <button onclick="switchTab('historico')" data-tab="historico" class="nav-side w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-900 transition-all">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Histórico
+      </button>
+      <button onclick="switchTab('estoque')" data-tab="estoque" class="nav-side w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-900 transition-all">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        Estoque
+      </button>
+    </nav>
+
+    <div class="p-4 border-t border-slate-800 text-xs text-slate-400 space-y-1">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-[#00B046]"></span>
+        <span>Operação Local • Açailândia - MA</span>
+      </div>
+      <p class="text-[11px] text-slate-500">Protótipo B • Vendas &amp; Logística</p>
+    </div>
+  </aside>
+
+  <!-- Conteúdo Principal -->
+  <div class="flex-1 flex flex-col min-w-0 pb-20 lg:pb-6">
+    <!-- Topbar Mobile -->
+    <header class="lg:hidden bg-slate-950 text-white px-3.5 py-2.5 sticky top-0 z-30 flex items-center justify-between border-b-2 border-[#009E38]">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-[#FFD100] border border-[#009E38] flex items-center justify-center shrink-0">
+          <span class="font-extrabold text-[#007D2C] text-xs">BR</span>
+        </div>
+        <div>
+          <p class="font-extrabold text-sm leading-tight">Brasil Variedades</p>
+          <p class="text-[10px] font-semibold text-[#FFD100]">PDV &amp; Entregas</p>
+        </div>
+      </div>
+      <span class="px-2 py-0.5 rounded-full bg-[#009E38] text-[10px] font-bold">Protótipo B</span>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 space-y-4">
+
+      <!-- ABA 1 (INICIAL): PDV / NOVA VENDA -->
+      <section id="tab-venda" class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:items-start">
+        <div class="lg:col-span-7 bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+          <div>
+            <h1 class="text-lg font-extrabold text-slate-900">PDV / Nova Venda</h1>
+            <p class="text-xs text-slate-500">Adicione os itens e escolha <strong>Retirada</strong> ou <strong>Entrega</strong> na confirmação.</p>
+          </div>
+          <input id="buscaVenda" oninput="renderProdutosVenda()" type="text" placeholder="Buscar produto por nome ou categoria..." class="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-300 bg-slate-50 text-sm focus:outline-none focus:bg-white focus:border-[#009E38]" />
+          <div id="categoriasVenda" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+          <div id="listaProdutosVenda" class="space-y-2 max-h-[55vh] lg:max-h-[66vh] overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <div class="lg:col-span-5 lg:sticky lg:top-4 bg-white rounded-2xl p-4 border-2 border-[#009E38] shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-bold text-slate-500 uppercase">Carrinho (<span id="qtdCarrinho">0</span> itens)</p>
+              <p id="totalCarrinho" class="text-2xl font-extrabold text-slate-900 tabular-nums">R$ 0,00</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="limparCarrinho()" class="min-h-[42px] px-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-600">Limpar</button>
+              <button onclick="abrirConfirmarVenda()" class="min-h-[42px] px-4 rounded-xl bg-[#009E38] hover:bg-[#00B046] text-white text-xs font-extrabold">Finalizar →</button>
+            </div>
+          </div>
+          <div id="itensCarrinho" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
+        </div>
+      </section>
+
+      <!-- ABA 2: DASHBOARD TÉCNICO -->
+      <section id="tab-dashboard" class="hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Dashboard Técnico &amp; Operacional</h1>
+            <p class="text-xs text-slate-500">Indicadores financeiros, margem de lucro e acompanhamento logístico em tempo real.</p>
+          </div>
+          <button onclick="switchTab('venda')" class="px-4 py-2.5 rounded-xl bg-[#009E38] hover:bg-[#00B046] text-white text-xs font-extrabold">+ Nova Venda</button>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+            <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Receita Total</p>
+            <p id="kpiReceita" class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">R$ 0,00</p>
+            <p id="kpiVendasQtd" class="text-[11px] font-semibold text-[#007D2C] mt-1">0 pedidos registrados</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+            <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Lucro Líquido Est.</p>
+            <p id="kpiLucro" class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">R$ 0,00</p>
+            <p id="kpiMargem" class="text-[11px] font-semibold text-emerald-700 mt-1">Margem média: 0%</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+            <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Ticket Médio</p>
+            <p id="kpiTicket" class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">R$ 0,00</p>
+            <p class="text-[11px] text-slate-400 mt-1">Por atendimento</p>
+          </div>
+          <button onclick="switchTab('entregas')" class="text-left bg-[#FFF9DB] rounded-2xl p-4 border border-[#F7C600] shadow-xs hover:bg-[#FFD100]/40 transition-all">
+            <p class="text-[11px] font-bold text-amber-900 uppercase tracking-wide">Entregas Pendentes →</p>
+            <p id="kpiEntregasPendentes" class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">0</p>
+            <p id="kpiEntregasRota" class="text-[11px] font-semibold text-amber-900 mt-1">0 em rota agora</p>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-8 bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h2 class="text-sm font-extrabold text-slate-900">Desempenho Financeiro (Receita vs. Lucro)</h2>
+                <p class="text-[11px] text-slate-500">Comparativo mensal — 2026</p>
+              </div>
+            </div>
+            <div class="relative h-64 w-full"><canvas id="chartMensal"></canvas></div>
+          </div>
+          <div class="lg:col-span-4 bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+            <h2 class="text-sm font-extrabold text-slate-900 mb-1">Mix de Pagamentos</h2>
+            <p class="text-[11px] text-slate-500 mb-3">Participação por forma de pagamento</p>
+            <div class="relative h-56 w-full flex items-center justify-center"><canvas id="chartPagamentos"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 3: MAPA & ENTREGAS -->
+      <section id="tab-entregas" class="hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h1 class="text-xl font-extrabold text-slate-900">Mapa &amp; Logística de Entregas</h1>
+            <p class="text-xs text-slate-500">Todos os pedidos com entrega marcados no mapa em tempo real.</p>
+          </div>
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+            <button onclick="setFiltroEntrega('TODAS')" data-fent="TODAS" class="fent-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-[#009E38] text-white">Todas</button>
+            <button onclick="setFiltroEntrega('PENDENTE')" data-fent="PENDENTE" class="fent-btn px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">Pendente</button>
+            <button onclick="setFiltroEntrega('EM_ROTA')" data-fent="EM_ROTA" class="fent-btn px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">Em Rota</button>
+            <button onclick="setFiltroEntrega('ENTREGUE')" data-fent="ENTREGUE" class="fent-btn px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">Entregue</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-8 bg-white rounded-2xl p-2 border border-slate-200 shadow-xs">
+            <div id="mapaEntregas"></div>
+          </div>
+          <div class="lg:col-span-4 bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3 max-h-[560px] overflow-y-auto">
+            <h2 class="text-sm font-extrabold text-slate-900">Fila de Entregas</h2>
+            <div id="listaEntregas" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 4: HISTÓRICO -->
+      <section id="tab-historico" class="hidden space-y-3">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+          <h1 class="text-lg font-extrabold text-slate-900">Histórico de Vendas &amp; Entregas</h1>
+          <input id="buscaHistorico" oninput="renderHistorico()" type="text" placeholder="Buscar por cliente, endereço ou #ID..." class="w-full min-h-[42px] px-3.5 rounded-xl border border-slate-300 bg-slate-50 text-sm" />
+          <div id="listaHistorico" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- ABA 5: ESTOQUE (EDITÁVEL) -->
+      <section id="tab-estoque" class="hidden space-y-3">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h1 class="text-lg font-extrabold text-slate-900">Estoque / Produtos</h1>
+              <p class="text-xs text-slate-500">Clique em <strong>Editar</strong> para alterar preço, custo ou quantidade.</p>
+            </div>
+            <button onclick="openProdutoModal(null)" class="min-h-[42px] px-4 rounded-xl bg-[#009E38] hover:bg-[#00B046] text-white text-xs font-extrabold whitespace-nowrap">+ Novo Produto</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 text-[11px] uppercase text-slate-500">
+                  <th class="py-2.5 px-2">Produto</th>
+                  <th class="py-2.5 px-2">Categoria</th>
+                  <th class="py-2.5 px-2 text-right">Custo</th>
+                  <th class="py-2.5 px-2 text-right">Venda</th>
+                  <th class="py-2.5 px-2 text-center">Qtd</th>
+                  <th class="py-2.5 px-2 text-right">Ação</th>
+                </tr>
+              </thead>
+              <tbody id="tabelaEstoque" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Barra Inferior Mobile -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-slate-950 text-slate-400 border-t border-slate-800 z-30">
+    <div class="grid grid-cols-5 h-16">
+      <button onclick="switchTab('venda')" data-tab="venda" class="nav-mob flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-[#FFD100]">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        PDV
+      </button>
+      <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-mob flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Painel
+      </button>
+      <button onclick="switchTab('entregas')" data-tab="entregas" class="nav-mob flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        Mapa
+      </button>
+      <button onclick="switchTab('historico')" data-tab="historico" class="nav-mob flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Histórico
+      </button>
+      <button onclick="switchTab('estoque')" data-tab="estoque" class="nav-mob flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        Estoque
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[80] px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-all whitespace-nowrap"></div>
+
+  <!-- MODAL: CONFIRMAR VENDA COM OPÇÃO DE ENTREGA -->
+  <div id="modalConfirmar" class="fixed inset-0 bg-slate-950/60 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border-t-4 sm:border-2 border-[#009E38] max-h-[92vh] flex flex-col">
+      <div class="bg-[#009E38] px-4 py-3 flex items-center justify-between">
+        <h3 class="text-white font-extrabold text-sm">Confirmar Venda</h3>
+        <button onclick="fecharModal('modalConfirmar')" class="w-8 h-8 rounded-full bg-white/20 text-white font-bold">&times;</button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto">
+        <div class="flex items-center justify-between p-3 rounded-xl bg-[#FFF9DB] border border-[#F7C600]">
+          <span class="text-xs font-extrabold text-slate-800">TOTAL</span>
+          <span id="modalTotalVenda" class="text-xl font-extrabold text-slate-900 tabular-nums">R$ 0,00</span>
+        </div>
+
+        <!-- Seletor Retirada / Entrega -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200">
+          <button type="button" onclick="setTipoAtendimento('RETIRADA')" data-tipo="RETIRADA" class="tipo-btn min-h-[40px] rounded-lg text-xs font-bold text-slate-600 transition-all">Retirada na Loja</button>
+          <button type="button" onclick="setTipoAtendimento('ENTREGA')" data-tipo="ENTREGA" class="tipo-btn min-h-[40px] rounded-lg text-xs font-extrabold bg-[#009E38] text-white transition-all">Entrega (Mapa)</button>
+        </div>
+
+        <!-- Bloco de Endereço para Entrega -->
+        <div id="blocoEntrega" class="space-y-2.5 p-3 rounded-xl bg-[#E9F8EE] border border-[#B8E6C6]">
+          <p class="text-[11px] font-extrabold text-[#007D2C] uppercase">Dados para Entrega</p>
+          <div>
+            <label class="text-[11px] font-bold text-slate-700">Cliente já cadastrado (opcional)</label>
+            <select id="selectClienteCadastrado" onchange="preencherClienteCadastrado()" class="mt-0.5 w-full min-h-[40px] px-3 rounded-lg border border-[#B8E6C6] bg-white text-xs font-bold text-slate-800">
+              <option value="">— Novo cliente / Selecionar cadastrado —</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-slate-700">Endereço (Rua e Número) *</label>
+            <input id="inputEndereco" type="text" placeholder="Ex: Rua Maranhão, 245" class="mt-0.5 w-full min-h-[40px] px-3 rounded-lg border border-slate-300 bg-white text-xs font-medium" />
+          </div>
+          <!-- Mapa de Preview para marcar o local exato -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between">
+              <label class="text-[11px] font-bold text-slate-700">Marque o local no mapa</label>
+              <span id="coordPreviewLabel" class="text-[10px] font-semibold text-[#007D2C]">Toque no mapa para marcar</span>
+            </div>
+            <div id="mapaPreviewEntrega" class="w-full h-44 rounded-lg border border-[#B8E6C6] overflow-hidden bg-slate-100"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] font-bold text-slate-700">Bairro (Açailândia)</label>
+              <select id="inputBairro" class="mt-0.5 w-full min-h-[40px] px-2 rounded-lg border border-slate-300 bg-white text-xs font-bold">
+                <option value="Centro">Centro</option>
+                <option value="Vila Ildemar">Vila Ildemar</option>
+                <option value="Jardim de Alah">Jardim de Alah</option>
+                <option value="Laranjeiras">Laranjeiras</option>
+                <option value="Nova Açailândia">Nova Açailândia</option>
+                <option value="Jardim Glória">Jardim Glória</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-700">Taxa Entrega (R$)</label>
+              <input id="inputTaxaEntrega" oninput="atualizarTotalModal()" type="number" step="0.50" value="5.00" class="mt-0.5 w-full min-h-[40px] px-3 rounded-lg border border-slate-300 bg-white text-xs font-extrabold" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] font-bold text-slate-700">Telefone / WhatsApp</label>
+              <input id="inputTelefone" type="text" placeholder="(99) 99999-0000" class="mt-0.5 w-full min-h-[40px] px-3 rounded-lg border border-slate-300 bg-white text-xs" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-700">Referência</label>
+              <input id="inputReferencia" type="text" placeholder="Ex: Portão verde" class="mt-0.5 w-full min-h-[40px] px-3 rounded-lg border border-slate-300 bg-white text-xs" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-xs font-bold text-slate-700">Nome do Cliente</label>
+            <input id="inputNomeCliente" type="text" placeholder="Ex: Dona Maria" class="mt-0.5 w-full min-h-[42px] px-3 rounded-xl border border-slate-300 text-xs font-medium" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-700">Forma de Pagamento</label>
+            <select id="selectPagamento" class="mt-0.5 w-full min-h-[42px] px-2 rounded-xl border border-slate-300 bg-white text-xs font-bold">
+              <option value="PIX">Pix</option>
+              <option value="DINHEIRO">Dinheiro</option>
+              <option value="DEBITO">Cartão de Débito</option>
+              <option value="CREDITO">Cartão de Crédito</option>
+              <option value="FIADO">Fiado / Conta</option>
+            </select>
+          </div>
+        </div>
+
+        <button onclick="registrarVenda()" class="w-full min-h-[48px] rounded-xl bg-[#009E38] hover:bg-[#00B046] text-white text-sm font-extrabold">Confirmar e Registrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PRODUTO (NOVO / EDITAR ESTOQUE) -->
+  <div id="modalProduto" class="fixed inset-0 bg-slate-950/60 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border-t-4 sm:border-2 border-[#009E38]">
+      <div class="bg-[#009E38] px-4 py-3 flex items-center justify-between">
+        <h3 id="prodModalTitulo" class="text-white font-extrabold text-sm">Editar Produto</h3>
+        <button onclick="fecharModal('modalProduto')" class="w-8 h-8 rounded-full bg-white/20 text-white font-bold">&times;</button>
+      </div>
+      <div class="p-4 grid grid-cols-2 gap-3 text-sm">
+        <div class="col-span-2">
+          <label class="text-xs font-bold text-slate-700">Nome do produto *</label>
+          <input id="prodNome" type="text" class="mt-1 w-full min-h-[42px] px-3 rounded-xl border border-slate-300" />
+        </div>
+        <div class="col-span-2">
+          <label class="text-xs font-bold text-slate-700">Categoria</label>
+          <select id="prodCategoria" class="mt-1 w-full min-h-[42px] px-2.5 rounded-xl border border-slate-300 bg-white">
+            <option>Papelaria</option>
+            <option>Bazar &amp; Utilidades</option>
+            <option>Elétrica / Ferramentas</option>
+            <option>Brinquedos</option>
+            <option>Variedades / Outros</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-700">Custo (R$)</label>
+          <input id="prodCusto" type="number" step="0.01" class="mt-1 w-full min-h-[42px] px-3 rounded-xl border border-slate-300" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-700">Venda (R$) *</label>
+          <input id="prodPreco" type="number" step="0.01" class="mt-1 w-full min-h-[42px] px-3 rounded-xl border border-slate-300 font-extrabold" />
+        </div>
+        <div class="col-span-2">
+          <label class="text-xs font-bold text-slate-700">Quantidade em Estoque</label>
+          <input id="prodEstoque" type="number" class="mt-1 w-full min-h-[42px] px-3 rounded-xl border border-slate-300 font-extrabold" />
+        </div>
+        <div class="col-span-2 flex gap-2 pt-1">
+          <button onclick="fecharModal('modalProduto')" class="flex-1 min-h-[46px] rounded-xl border border-slate-200 text-xs font-bold text-slate-600">Cancelar</button>
+          <button onclick="salvarProduto()" class="flex-1 min-h-[46px] rounded-xl bg-[#009E38] text-white text-xs font-extrabold">Salvar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'brasil_variedades_prototipo_b_v1';
+
+    // Coordenadas base de bairros em Açailândia - MA
+    const BAIRROS_COORDS = {
+      'Centro': [-4.9469, -47.5042],
+      'Vila Ildemar': [-4.9385, -47.4930],
+      'Jardim de Alah': [-4.9532, -47.5150],
+      'Laranjeiras': [-4.9420, -47.5210],
+      'Nova Açailândia': [-4.9605, -47.4980],
+      'Jardim Glória': [-4.9330, -47.5095]
+    };
+
+    const DEFAULT_STATE = {
+      products: [
+        { id: 1, name: 'Caderno 10 Matérias', category: 'Papelaria', cost: 11.00, price: 18.90, stock: 18 },
+        { id: 2, name: 'Garrafa Térmica 1L', category: 'Bazar & Utilidades', cost: 22.00, price: 38.90, stock: 12 },
+        { id: 3, name: 'Copo de Vidro Americano', category: 'Bazar & Utilidades', cost: 1.90, price: 3.50, stock: 42 },
+        { id: 4, name: 'Mochila Escolar Simples', category: 'Papelaria', cost: 32.00, price: 59.90, stock: 7 },
+        { id: 5, name: 'Lâmpada LED 9W Branca', category: 'Elétrica / Ferramentas', cost: 4.50, price: 8.90, stock: 14 },
+        { id: 6, name: 'Extensão Elétrica 3m', category: 'Elétrica / Ferramentas', cost: 8.50, price: 14.90, stock: 9 },
+        { id: 7, name: 'Vassoura Pelo Sintético', category: 'Bazar & Utilidades', cost: 9.00, price: 16.50, stock: 15 },
+        { id: 8, name: 'Carrinho Miniatura', category: 'Brinquedos', cost: 6.00, price: 12.00, stock: 10 },
+        { id: 9, name: 'Fone de Ouvido com Fio', category: 'Variedades / Outros', cost: 6.50, price: 15.00, stock: 20 },
+        { id: 10, name: 'Lanterna LED Recarregável', category: 'Variedades / Outros', cost: 14.00, price: 26.90, stock: 8 }
+      ],
+      cart: [],
+      sales: [
+        {
+          id: 201, dateISO: '2026-12-29', client: 'Mariana Costa', method: 'PIX', total: 64.90, costTotal: 32.00,
+          isDelivery: true, deliveryStatus: 'EM_ROTA', deliveryFee: 5.00,
+          address: 'Rua Maranhão, 245', bairro: 'Centro', phone: '(99) 99123-4567', ref: 'Próx. à praça',
+          lat: -4.9462, lng: -47.5031, createdAt: 'Hoje, 09:20',
+          items: [{ name: 'Mochila Escolar Simples', qty: 1, price: 59.90 }]
+        },
+        {
+          id: 202, dateISO: '2026-12-29', client: 'Pedro Henrique', method: 'DINHEIRO', total: 43.90, costTotal: 22.00,
+          isDelivery: true, deliveryStatus: 'PENDENTE', deliveryFee: 5.00,
+          address: 'Av. Principal, 1020', bairro: 'Vila Ildemar', phone: '(99) 99234-8899', ref: 'Casa de esquina',
+          lat: -4.9378, lng: -47.4922, createdAt: 'Hoje, 10:05',
+          items: [{ name: 'Garrafa Térmica 1L', qty: 1, price: 38.90 }]
+        },
+        {
+          id: 203, dateISO: '2026-12-28', client: 'Dona Lúcia', method: 'CREDITO', total: 54.80, costTotal: 29.00,
+          isDelivery: true, deliveryStatus: 'ENTREGUE', deliveryFee: 5.00,
+          address: 'Rua das Flores, 78', bairro: 'Jardim de Alah', phone: '(99) 98411-2233', ref: 'Portão cinza',
+          lat: -4.9525, lng: -47.5142, createdAt: '28/12/2026, 15:40',
+          items: [{ name: 'Vassoura Pelo Sintético', qty: 2, price: 16.50 }, { name: 'Lâmpada LED 9W Branca', qty: 2, price: 8.90 }]
+        },
+        {
+          id: 204, dateISO: '2026-12-27', client: 'Carlos Eduardo', method: 'DEBITO', total: 46.90, costTotal: 23.00,
+          isDelivery: true, deliveryStatus: 'PENDENTE', deliveryFee: 5.00,
+          address: 'Rua Ceará, 412', bairro: 'Nova Açailândia', phone: '(99) 99100-7766', ref: 'Muro branco',
+          lat: -4.9599, lng: -47.4975, createdAt: '27/12/2026, 11:15',
+          items: [{ name: 'Lanterna LED Recarregável', qty: 1, price: 26.90 }, { name: 'Fone de Ouvido com Fio', qty: 1, price: 15.00 }]
+        },
+        {
+          id: 205, dateISO: '2026-11-19', client: 'Ana Paula', method: 'PIX', total: 75.60, costTotal: 44.00,
+          isDelivery: false, deliveryStatus: '', deliveryFee: 0, address: '', bairro: '', phone: '', ref: '',
+          lat: null, lng: null, createdAt: '19/11/2026, 16:00',
+          items: [{ name: 'Caderno 10 Matérias', qty: 4, price: 18.90 }]
+        }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    let state = loadState();
+    let categoriaAtiva = 'Todas';
+    let filtroEntrega = 'TODAS';
+    let tipoAtendimento = 'ENTREGA';
+    let chartMensalInstance = null;
+    let chartPagamentosInstance = null;
+    let mapInstance = null;
+    let markersLayer = null;
+    let previewMapInstance = null;
+    let previewMarker = null;
+    let selectedEntregaCoords = null;
+    let editandoProdutoId = null;
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function fmtBRL(v) {
+      return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    function abrirModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function fecharModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function switchTab(tab) {
+      ['dashboard', 'venda', 'entregas', 'historico', 'estoque'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-side').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'nav-side w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-bold bg-[#009E38] text-white transition-all'
+          : 'nav-side w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-900 transition-all';
+      });
+      document.querySelectorAll('.nav-mob').forEach(btn => {
+        btn.classList.toggle('text-[#FFD100]', btn.dataset.tab === tab);
+      });
+      renderAll();
+      if (tab === 'entregas') {
+        setTimeout(() => {
+          initOrUpdateMap();
+          if (mapInstance) mapInstance.invalidateSize(true);
+        }, 200);
+      }
+    }
+
+    // DASHBOARD TÉCNICO
+    function renderDashboard() {
+      const receita = state.sales.reduce((s, v) => s + Number(v.total || 0), 0);
+      const custo = state.sales.reduce((s, v) => s + Number(v.costTotal || 0), 0);
+      const lucro = receita - custo;
+      const margem = receita > 0 ? (lucro / receita) * 100 : 0;
+      const ticket = state.sales.length > 0 ? receita / state.sales.length : 0;
+      const entregas = state.sales.filter(s => s.isDelivery);
+      const pendentes = entregas.filter(s => s.deliveryStatus === 'PENDENTE').length;
+      const emRota = entregas.filter(s => s.deliveryStatus === 'EM_ROTA').length;
+
+      document.getElementById('kpiReceita').textContent = fmtBRL(receita);
+      document.getElementById('kpiVendasQtd').textContent = `${state.sales.length} pedidos registrados`;
+      document.getElementById('kpiLucro').textContent = fmtBRL(lucro);
+      document.getElementById('kpiMargem').textContent = `Margem média: ${margem.toFixed(1)}%`;
+      document.getElementById('kpiTicket').textContent = fmtBRL(ticket);
+      document.getElementById('kpiEntregasPendentes').textContent = pendentes + emRota;
+      document.getElementById('kpiEntregasRota').textContent = `${emRota} em rota agora`;
+      const badge = document.getElementById('badgeEntregasSide');
+      if (badge) badge.textContent = pendentes + emRota;
+
+      if (typeof Chart !== 'undefined') {
+        const ctxM = document.getElementById('chartMensal');
+        if (ctxM) {
+          if (chartMensalInstance) chartMensalInstance.destroy();
+          chartMensalInstance = new Chart(ctxM, {
+            type: 'bar',
+            data: {
+              labels: ['Out', 'Nov', 'Dez'],
+              datasets: [
+                { label: 'Receita', data: [420, 580, Math.round(receita)], backgroundColor: '#009E38', borderRadius: 6 },
+                { label: 'Lucro Est.', data: [185, 260, Math.round(lucro)], backgroundColor: '#FFD100', borderRadius: 6 }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { position: 'top', labels: { font: { size: 11, weight: 'bold' } } } },
+              scales: { y: { ticks: { callback: v => 'R$ ' + v } } }
+            }
+          });
+        }
+
+        const mix = { PIX: 0, DINHEIRO: 0, DEBITO: 0, CREDITO: 0, FIADO: 0 };
+        state.sales.forEach(s => { if (mix[s.method] !== undefined) mix[s.method] += s.total; });
+        const ctxP = document.getElementById('chartPagamentos');
+        if (ctxP) {
+          if (chartPagamentosInstance) chartPagamentosInstance.destroy();
+          chartPagamentosInstance = new Chart(ctxP, {
+            type: 'doughnut',
+            data: {
+              labels: ['Pix', 'Dinheiro', 'Débito', 'Crédito', 'Fiado'],
+              datasets: [{
+                data: [mix.PIX, mix.DINHEIRO, mix.DEBITO, mix.CREDITO, mix.FIADO],
+                backgroundColor: ['#009E38', '#00B046', '#1E293B', '#FFD100', '#F59E0B']
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '62%',
+              plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }
+            }
+          });
+        }
+      }
+    }
+
+    // PDV / VENDA
+    function renderCategoriasVenda() {
+      const cats = ['Todas', ...new Set(state.products.map(p => p.category))];
+      document.getElementById('categoriasVenda').innerHTML = cats.map(c => `
+        <button onclick="categoriaAtiva='${c}'; renderCategoriasVenda(); renderProdutosVenda();" class="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${categoriaAtiva === c ? 'bg-[#009E38] text-white' : 'bg-slate-100 text-slate-600'}">${c}</button>
+      `).join('');
+    }
+
+    function renderProdutosVenda() {
+      const q = (document.getElementById('buscaVenda').value || '').toLowerCase();
+      const list = state.products.filter(p => (categoriaAtiva === 'Todas' || p.category === categoriaAtiva) && (!q || p.name.toLowerCase().includes(q)));
+      document.getElementById('listaProdutosVenda').innerHTML = list.map(p => `
+        <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-sm font-extrabold text-slate-900">${p.name}</p>
+            <p class="text-xs text-slate-500">${p.category} • Estoque: ${p.stock}</p>
+            <p class="text-sm font-extrabold text-[#007D2C]">${fmtBRL(p.price)}</p>
+          </div>
+          <button onclick="addAoCarrinho(${p.id})" class="min-h-[40px] px-3.5 rounded-xl bg-[#009E38] text-white text-xs font-extrabold">+ Adicionar</button>
+        </div>
+      `).join('');
+    }
+
+    function addAoCarrinho(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      const ex = state.cart.find(i => i.productId === id);
+      if (ex) ex.qty += 1;
+      else state.cart.push({ productId: p.id, name: p.name, price: p.price, cost: p.cost, qty: 1 });
+      renderCarrinho();
+      showToast(`+1 ${p.name}`);
+    }
+
+    function alterarQtd(id, delta) {
+      const it = state.cart.find(i => i.productId === id);
+      if (!it) return;
+      it.qty += delta;
+      if (it.qty <= 0) state.cart = state.cart.filter(i => i.productId !== id);
+      renderCarrinho();
+    }
+
+    function limparCarrinho() {
+      state.cart = [];
+      renderCarrinho();
+    }
+
+    function getCartTotal() {
+      return state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+    }
+
+    function renderCarrinho() {
+      document.getElementById('qtdCarrinho').textContent = state.cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById('totalCarrinho').textContent = fmtBRL(getCartTotal());
+      document.getElementById('itensCarrinho').innerHTML = state.cart.map(i => `
+        <div class="p-2 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-slate-900 truncate">${i.name}</p>
+            <p class="text-[11px] text-slate-500">${fmtBRL(i.price * i.qty)}</p>
+          </div>
+          <div class="flex items-center gap-1">
+            <button onclick="alterarQtd(${i.productId}, -1)" class="w-7 h-7 rounded bg-white border border-slate-200 font-bold">-</button>
+            <span class="w-5 text-center text-xs font-extrabold">${i.qty}</span>
+            <button onclick="alterarQtd(${i.productId}, 1)" class="w-7 h-7 rounded bg-white border border-slate-200 font-bold">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setTipoAtendimento(tipo) {
+      tipoAtendimento = tipo;
+      document.querySelectorAll('.tipo-btn').forEach(btn => {
+        const active = btn.dataset.tipo === tipo;
+        btn.className = active
+          ? 'tipo-btn min-h-[40px] rounded-lg text-xs font-extrabold bg-[#009E38] text-white transition-all'
+          : 'tipo-btn min-h-[40px] rounded-lg text-xs font-bold text-slate-600 transition-all';
+      });
+      document.getElementById('blocoEntrega').classList.toggle('hidden', tipo !== 'ENTREGA');
+      if (tipo === 'ENTREGA') {
+        setTimeout(() => initPreviewMap(), 120);
+      }
+      atualizarTotalModal();
+    }
+
+    function initPreviewMap() {
+      const container = document.getElementById('mapaPreviewEntrega');
+      if (!container || typeof L === 'undefined') return;
+
+      const defaultCenter = selectedEntregaCoords
+        ? [selectedEntregaCoords.lat, selectedEntregaCoords.lng]
+        : [-4.9469, -47.5042];
+
+      if (!previewMapInstance) {
+        previewMapInstance = L.map('mapaPreviewEntrega', { zoomControl: true }).setView(defaultCenter, 14);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap',
+          maxZoom: 19
+        }).addTo(previewMapInstance);
+
+        previewMapInstance.on('click', async function (e) {
+          const { lat, lng } = e.latlng;
+          setPreviewMarker(lat, lng, true);
+        });
+      }
+
+      setTimeout(() => {
+        if (previewMapInstance) {
+          previewMapInstance.invalidateSize(true);
+          previewMapInstance.setView(defaultCenter, 14);
+        }
+      }, 150);
+    }
+
+    async function setPreviewMarker(lat, lng, fetchAddress = false) {
+      selectedEntregaCoords = { lat, lng };
+      const label = document.getElementById('coordPreviewLabel');
+      if (label) label.textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+
+      if (!previewMapInstance) return;
+      if (!previewMarker) {
+        previewMarker = L.marker([lat, lng], { draggable: true }).addTo(previewMapInstance);
+        previewMarker.on('dragend', async function () {
+          const pos = previewMarker.getLatLng();
+          setPreviewMarker(pos.lat, pos.lng, true);
+        });
+      } else {
+        previewMarker.setLatLng([lat, lng]);
+      }
+
+      if (fetchAddress) {
+        if (label) label.textContent = 'Buscando endereço...';
+        try {
+          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=pt-BR`);
+          const data = await res.json();
+          if (data && data.address) {
+            const rua = data.address.road || data.address.pedestrian || data.address.residential || '';
+            const num = data.address.house_number || '';
+            const bairroOsm = data.address.suburb || data.address.neighbourhood || data.address.city_district || '';
+            if (rua) {
+              document.getElementById('inputEndereco').value = num ? `${rua}, ${num}` : rua;
+            }
+            if (bairroOsm) {
+              const selBairro = document.getElementById('inputBairro');
+              const match = Array.from(selBairro.options).find(opt => bairroOsm.toLowerCase().includes(opt.value.toLowerCase()));
+              if (match) selBairro.value = match.value;
+            }
+            if (label) label.textContent = 'Local marcado!';
+            showToast('Endereço preenchido pelo mapa!');
+          } else {
+            if (label) label.textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+          }
+        } catch (err) {
+          if (label) label.textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+        }
+      }
+    }
+
+    function atualizarTotalModal() {
+      const base = getCartTotal();
+      const fee = tipoAtendimento === 'ENTREGA' ? (parseFloat(document.getElementById('inputTaxaEntrega').value) || 0) : 0;
+      document.getElementById('modalTotalVenda').textContent = fmtBRL(base + fee);
+    }
+
+    function abrirConfirmarVenda() {
+      if (state.cart.length === 0) return showToast('Adicione pelo menos um produto.');
+      document.getElementById('inputEndereco').value = '';
+      document.getElementById('inputTelefone').value = '';
+      document.getElementById('inputReferencia').value = '';
+      document.getElementById('inputNomeCliente').value = '';
+      selectedEntregaCoords = null;
+      const lbl = document.getElementById('coordPreviewLabel');
+      if (lbl) lbl.textContent = 'Toque no mapa para marcar';
+      if (previewMarker && previewMapInstance) {
+        previewMapInstance.removeLayer(previewMarker);
+        previewMarker = null;
+      }
+      popularSelectClientes();
+      setTipoAtendimento('ENTREGA');
+      abrirModal('modalConfirmar');
+    }
+
+    function getClientesCadastrados() {
+      const mapa = new Map();
+      state.sales.forEach(s => {
+        if (s.isDelivery && s.client && s.address) {
+          const key = s.client.trim().toLowerCase();
+          if (!mapa.has(key)) {
+            mapa.set(key, {
+              client: s.client,
+              address: s.address,
+              bairro: s.bairro || 'Centro',
+              phone: s.phone || '',
+              ref: s.ref || '',
+              lat: s.lat || null,
+              lng: s.lng || null
+            });
+          }
+        }
+      });
+      return Array.from(mapa.values());
+    }
+
+    function popularSelectClientes() {
+      const select = document.getElementById('selectClienteCadastrado');
+      if (!select) return;
+      const clientes = getClientesCadastrados();
+      select.innerHTML = `<option value="">— Novo cliente / Selecionar cadastrado —</option>` +
+        clientes.map((c, idx) => `<option value="${idx}">${c.client} — ${c.bairro} (${c.address})</option>`).join('');
+    }
+
+    function preencherClienteCadastrado() {
+      const select = document.getElementById('selectClienteCadastrado');
+      if (!select || select.value === '') return;
+      const c = getClientesCadastrados()[Number(select.value)];
+      if (!c) return;
+      document.getElementById('inputNomeCliente').value = c.client;
+      document.getElementById('inputEndereco').value = c.address;
+      document.getElementById('inputBairro').value = c.bairro;
+      document.getElementById('inputTelefone').value = c.phone;
+      document.getElementById('inputReferencia').value = c.ref;
+      if (c.lat && c.lng && previewMapInstance) {
+        setPreviewMarker(c.lat, c.lng, false);
+        previewMapInstance.setView([c.lat, c.lng], 15);
+      }
+      showToast(`Dados de ${c.client} preenchidos!`);
+    }
+
+    function registrarVenda() {
+      const isDelivery = tipoAtendimento === 'ENTREGA';
+      const address = (document.getElementById('inputEndereco').value || '').trim();
+      const bairro = document.getElementById('inputBairro').value;
+      const fee = isDelivery ? (parseFloat(document.getElementById('inputTaxaEntrega').value) || 0) : 0;
+
+      if (isDelivery && !address) return showToast('Informe o endereço para a entrega.');
+
+      const base = BAIRROS_COORDS[bairro] || BAIRROS_COORDS['Centro'];
+      // Usa o ponto exato marcado no mapa de preview, se existir
+      const lat = isDelivery ? (selectedEntregaCoords ? selectedEntregaCoords.lat : base[0] + (Math.random() - 0.5) * 0.008) : null;
+      const lng = isDelivery ? (selectedEntregaCoords ? selectedEntregaCoords.lng : base[1] + (Math.random() - 0.5) * 0.008) : null;
+      const subtotal = getCartTotal();
+      const costTotal = state.cart.reduce((s, i) => s + (i.cost || 0) * i.qty, 0);
+
+      state.cart.forEach(i => {
+        const p = state.products.find(x => x.id === i.productId);
+        if (p) p.stock = Math.max(0, p.stock - i.qty);
+      });
+
+      const nextId = Math.max(...state.sales.map(s => s.id), 200) + 1;
+      state.sales.unshift({
+        id: nextId,
+        dateISO: new Date().toISOString().slice(0, 10),
+        client: (document.getElementById('inputNomeCliente').value || '').trim() || 'Cliente não informado',
+        method: document.getElementById('selectPagamento').value,
+        total: subtotal + fee,
+        costTotal,
+        isDelivery,
+        deliveryStatus: isDelivery ? 'PENDENTE' : '',
+        deliveryFee: fee,
+        address, bairro,
+        phone: (document.getElementById('inputTelefone').value || '').trim(),
+        ref: (document.getElementById('inputReferencia').value || '').trim(),
+        lat, lng,
+        createdAt: 'Agora',
+        items: state.cart.map(i => ({ name: i.name, qty: i.qty, price: i.price }))
+      });
+
+      state.cart = [];
+      saveState();
+      fecharModal('modalConfirmar');
+      renderAll();
+      showToast(isDelivery ? `Pedido #${nextId} enviado para o Mapa de Entregas!` : `Venda #${nextId} registrada!`);
+      if (isDelivery) switchTab('entregas');
+    }
+
+    // MAPA INTEGRADO & ENTREGAS (LEAFLET)
+    function setFiltroEntrega(f) {
+      filtroEntrega = f;
+      document.querySelectorAll('.fent-btn').forEach(btn => {
+        const active = btn.dataset.fent === f;
+        btn.className = active
+          ? 'fent-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-[#009E38] text-white'
+          : 'fent-btn px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600';
+      });
+      renderEntregas();
+    }
+
+    function statusBadge(st) {
+      if (st === 'ENTREGUE') return `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#E9F8EE] text-[#007D2C] border border-[#B8E6C6]">Entregue</span>`;
+      if (st === 'EM_ROTA') return `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#FFF9DB] text-amber-900 border border-[#F7C600]">Em Rota</span>`;
+      return `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-red-50 text-red-700 border border-red-200">Pendente</span>`;
+    }
+
+    function mudarStatusEntrega(id, novo) {
+      const s = state.sales.find(x => x.id === id);
+      if (!s) return;
+      s.deliveryStatus = novo;
+      saveState();
+      renderAll();
+      showToast(`Pedido #${id} marcado como ${novo.replace('_', ' ')}.`);
+    }
+
+    function focarNoMapa(lat, lng) {
+      if (mapInstance && lat && lng) mapInstance.setView([lat, lng], 16);
+    }
+
+    function renderEntregas() {
+      const list = state.sales.filter(s => s.isDelivery && (filtroEntrega === 'TODAS' || s.deliveryStatus === filtroEntrega));
+      document.getElementById('listaEntregas').innerHTML = list.length === 0
+        ? `<p class="text-xs text-slate-400 text-center py-6">Nenhuma entrega nesse filtro.</p>`
+        : list.map(s => `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs font-extrabold text-slate-900 truncate">#${s.id} • ${s.client}</p>
+                <p class="text-[11px] text-slate-600 mt-0.5">${s.address} — ${s.bairro}</p>
+                ${s.ref ? `<p class="text-[10px] text-slate-500">Ref.: ${s.ref}</p>` : ''}
+              </div>
+              ${statusBadge(s.deliveryStatus)}
+            </div>
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span>${fmtBRL(s.total)}</span>
+              <button onclick="focarNoMapa(${s.lat}, ${s.lng})" class="text-[#007D2C] underline">Ver no mapa</button>
+            </div>
+            <div class="grid grid-cols-3 gap-1">
+              <button onclick="mudarStatusEntrega(${s.id}, 'PENDENTE')" class="py-1 rounded-lg text-[10px] font-bold bg-white border border-slate-200 hover:bg-slate-100">Pendente</button>
+              <button onclick="mudarStatusEntrega(${s.id}, 'EM_ROTA')" class="py-1 rounded-lg text-[10px] font-bold bg-[#FFF9DB] border border-[#F7C600]">Em Rota</button>
+              <button onclick="mudarStatusEntrega(${s.id}, 'ENTREGUE')" class="py-1 rounded-lg text-[10px] font-bold bg-[#E9F8EE] border border-[#B8E6C6] text-[#007D2C]">Entregue</button>
+            </div>
+          </div>
+        `).join('');
+
+      if (mapInstance) initOrUpdateMap();
+    }
+
+    function initOrUpdateMap() {
+      const container = document.getElementById('mapaEntregas');
+      if (!container || typeof L === 'undefined') return;
+      if (!mapInstance) {
+        mapInstance = L.map('mapaEntregas', { zoomControl: true }).setView([-4.9469, -47.5042], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap',
+          maxZoom: 19
+        }).addTo(mapInstance);
+        markersLayer = L.layerGroup().addTo(mapInstance);
+      }
+
+      markersLayer.clearLayers();
+      const list = state.sales.filter(s => s.isDelivery && s.lat && s.lng && (filtroEntrega === 'TODAS' || s.deliveryStatus === filtroEntrega));
+      list.forEach(s => {
+        const cor = s.deliveryStatus === 'ENTREGUE' ? '#009E38' : s.deliveryStatus === 'EM_ROTA' ? '#EAB308' : '#DC2626';
+        const marker = L.circleMarker([s.lat, s.lng], {
+          radius: 10, fillColor: cor, color: '#ffffff', weight: 3, opacity: 1, fillOpacity: 0.95
+        }).addTo(markersLayer);
+        marker.bindPopup(`
+          <div style="min-width:170px">
+            <strong style="font-size:13px">#${s.id} • ${s.client}</strong><br/>
+            <span style="font-size:11px;color:#475569">${s.address} — ${s.bairro}</span><br/>
+            <span style="font-size:11px;font-weight:700;color:#007D2C">${fmtBRL(s.total)} • ${s.method}</span>
+          </div>
+        `);
+      });
+
+      setTimeout(() => mapInstance.invalidateSize(), 120);
+    }
+
+    // HISTÓRICO & ESTOQUE
+    function renderHistorico() {
+      const q = (document.getElementById('buscaHistorico').value || '').toLowerCase();
+      const list = state.sales.filter(s => !q || (s.client || '').toLowerCase().includes(q) || (s.address || '').toLowerCase().includes(q) || String(s.id).includes(q));
+      document.getElementById('listaHistorico').innerHTML = list.map(s => `
+        <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-sm font-extrabold text-slate-900">#${s.id} • ${s.client}</p>
+            <p class="text-xs text-slate-500">${s.createdAt} • ${s.method} ${s.isDelivery ? `• Entrega (${s.bairro})` : '• Retirada'}</p>
+          </div>
+          <div class="text-right">
+            <p class="text-sm font-extrabold text-slate-900">${fmtBRL(s.total)}</p>
+            ${s.isDelivery ? statusBadge(s.deliveryStatus) : `<span class="text-[10px] font-bold text-[#007D2C]">Concluída</span>`}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderEstoque() {
+      document.getElementById('tabelaEstoque').innerHTML = state.products.map(p => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-2 font-bold text-slate-900">${p.name}</td>
+          <td class="py-2.5 px-2 text-xs text-slate-500">${p.category}</td>
+          <td class="py-2.5 px-2 text-right text-xs text-slate-500">${fmtBRL(p.cost)}</td>
+          <td class="py-2.5 px-2 text-right font-extrabold text-slate-900">${fmtBRL(p.price)}</td>
+          <td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-extrabold ${p.stock <= 5 ? 'bg-red-50 text-red-700' : 'bg-[#E9F8EE] text-[#007D2C]'}">${p.stock}</span></td>
+          <td class="py-2.5 px-2 text-right">
+            <button onclick="openProdutoModal(${p.id})" class="px-3 py-1.5 rounded-lg bg-[#009E38] hover:bg-[#00B046] text-white text-xs font-extrabold">Editar</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openProdutoModal(id) {
+      editandoProdutoId = id;
+      document.getElementById('prodModalTitulo').textContent = id ? 'Editar Produto' : 'Novo Produto';
+      if (id) {
+        const p = state.products.find(x => x.id === id);
+        if (!p) return;
+        document.getElementById('prodNome').value = p.name;
+        document.getElementById('prodCategoria').value = p.category;
+        document.getElementById('prodCusto').value = p.cost || 0;
+        document.getElementById('prodPreco').value = p.price;
+        document.getElementById('prodEstoque').value = p.stock;
+      } else {
+        document.getElementById('prodNome').value = '';
+        document.getElementById('prodCategoria').value = 'Variedades / Outros';
+        document.getElementById('prodCusto').value = '';
+        document.getElementById('prodPreco').value = '';
+        document.getElementById('prodEstoque').value = '10';
+      }
+      abrirModal('modalProduto');
+    }
+
+    function salvarProduto() {
+      const name = (document.getElementById('prodNome').value || '').trim();
+      const price = parseFloat(document.getElementById('prodPreco').value);
+      if (!name || isNaN(price) || price <= 0) return showToast('Preencha nome e preço de venda.');
+      const data = {
+        name,
+        category: document.getElementById('prodCategoria').value,
+        cost: parseFloat(document.getElementById('prodCusto').value) || 0,
+        price,
+        stock: parseInt(document.getElementById('prodEstoque').value, 10) || 0
+      };
+      if (editandoProdutoId) {
+        const p = state.products.find(x => x.id === editandoProdutoId);
+        if (p) Object.assign(p, data);
+        showToast('Produto atualizado!');
+      } else {
+        state.products.push({ id: Date.now(), ...data });
+        showToast('Produto cadastrado!');
+      }
+      saveState();
+      fecharModal('modalProduto');
+      renderAll();
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderCategoriasVenda();
+      renderProdutosVenda();
+      renderCarrinho();
+      renderEntregas();
+      renderHistorico();
+      renderEstoque();
+    }
+
+    window.onload = function () {
+      renderAll();
+    };
+  </script>
+</body>
+</html>
