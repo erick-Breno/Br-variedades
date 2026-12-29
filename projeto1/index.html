@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Brasil Variedades</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-pop { animation: popIn 0.18s ease-out; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 antialiased min-h-screen pb-24">
+
+  <!-- Cabeçalho Mobile-First (Brasil Variedades) -->
+  <header class="bg-[#FFD100] border-b-2 border-[#009E38] sticky top-0 z-30 shadow-xs">
+    <div class="max-w-3xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <!-- Logo SVG minimalista da casinha verde -->
+        <div class="w-10 h-10 rounded-xl bg-white border-2 border-[#009E38] flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 64 64" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Brasil Variedades">
+            <path d="M8 29L32 10L56 29" stroke="#009E38" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M16 27V50C16 51.6569 17.3431 53 19 53H45C46.6569 53 48 51.6569 48 50V27" stroke="#009E38" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="32" y="42" text-anchor="middle" fill="#009E38" font-size="14" font-weight="800" font-family="Inter, sans-serif">BR</text>
+          </svg>
+        </div>
+        <div>
+          <p class="font-extrabold text-slate-900 text-sm leading-tight tracking-tight">Brasil Variedades</p>
+          <p class="text-[11px] font-bold text-[#007D2C] leading-tight">Caixa &amp; Estoque</p>
+        </div>
+      </div>
+
+      <span class="px-2.5 py-1 rounded-full bg-white/90 border border-[#009E38]/30 text-[11px] font-extrabold text-[#007D2C] flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-[#00B046]"></span>
+        Online
+      </span>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="max-w-3xl lg:max-w-6xl mx-auto px-3 py-3 space-y-3">
+
+    <!-- ABA 1: NOVA VENDA -->
+    <section id="tab-venda" class="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:items-start">
+      <div class="lg:col-span-7 bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-900">Nova Venda</h1>
+            <p class="text-xs text-slate-500">Toque para adicionar. Sem leitor de código de barras.</p>
+          </div>
+        </div>
+
+        <!-- Busca rápida -->
+        <input id="buscaVenda" oninput="renderProdutosVenda()" type="text" placeholder="Buscar produto por nome, apelido ou categoria..." class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-sm focus:outline-none focus:bg-white focus:border-[#009E38]" />
+
+        <!-- Categorias -->
+        <div id="categoriasVenda" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+        <!-- Lista de Produtos -->
+        <div id="listaProdutosVenda" class="space-y-2 max-h-[52vh] lg:max-h-[65vh] overflow-y-auto pr-0.5"></div>
+      </div>
+
+      <!-- Resumo Fixo do Carrinho (Mobile-First / Direita no Desktop) -->
+      <div class="lg:col-span-5 lg:sticky lg:top-20 bg-white rounded-2xl p-3.5 border-2 border-[#009E38] shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold text-slate-500 uppercase">Carrinho (<span id="qtdCarrinho">0</span> itens)</p>
+            <p id="totalCarrinho" class="text-xl font-extrabold text-slate-900 tabular-nums">R$ 0,00</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="limparCarrinho()" class="min-h-[44px] px-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">Limpar</button>
+            <button onclick="abrirConfirmarVenda()" class="min-h-[44px] px-4 rounded-xl bg-[#009E38] hover:bg-[#00B046] text-white text-xs font-extrabold shadow-xs active:scale-95 transition-all">
+              Finalizar →
+            </button>
+          </div>
+        </div>
+        <div id="itensCarrinho" class="space-y-1.5 max-h-40 lg:max-h-[52vh] overflow-y-auto"></div>
+      </div>
+    </section>
+
+    <!-- ABA 2: HISTÓRICO DE VENDAS -->
+    <section id="tab-historico" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs space-y-3">
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900">Histórico de Vendas</h1>
+          <p class="text-xs text-slate-500">Todas as vendas salvas, com ou sem nome do cliente.</p>
+        </div>
+        <input id="buscaHistorico" oninput="renderHistorico()" type="text" placeholder="Buscar por nome, número ou produto..." class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-sm focus:outline-none focus:bg-white focus:border-[#009E38]" />
+        <div id="filtrosHistorico" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button onclick="setFiltroHistorico('TODAS')" data-filtro="TODAS" class="filtro-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-[#009E38] text-white whitespace-nowrap">Todas</button>
+          <button onclick="setFiltroHistorico('FIADO')" data-filtro="FIADO" class="filtro-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 whitespace-nowrap">Fiado / Aberto</button>
+          <button onclick="setFiltroHistorico('DINHEIRO')" data-filtro="DINHEIRO" class="filtro-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 whitespace-nowrap">Dinheiro</button>
+          <button onclick="setFiltroHistorico('PIX')" data-filtro="PIX" class="filtro-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 whitespace-nowrap">Pix</button>
+          <button onclick="setFiltroHistorico('DEBITO')" data-filtro="DEBITO" class="filtro-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 whitespace-nowrap">Débito</button>
+          <button onclick="setFiltroHistorico('CREDITO')" data-filtro="CREDITO" class="filtro-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 whitespace-nowrap">Crédito</button>
+          <button onclick="setFiltroHistorico('MISTO')" data-filtro="MISTO" class="filtro-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 whitespace-nowrap">Misto</button>
+        </div>
+        <div id="listaHistorico" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ABA 3: ESTOQUE / PRODUTOS (LIMPO, EDIÇÃO VIA POP-UP) -->
+    <section id="tab-estoque" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-900">Estoque / Produtos</h1>
+            <p class="text-xs text-slate-500">Toque em <strong>Editar</strong> ao lado do produto para alterar quantidade e preços.</p>
+          </div>
+          <button onclick="openProdutoModal(null)" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#009E38] hover:bg-[#00B046] text-white text-xs font-extrabold whitespace-nowrap active:scale-95 transition-all">
+            + Novo Produto
+          </button>
+        </div>
+        <input id="buscaEstoque" oninput="renderEstoque()" type="text" placeholder="Buscar produto no estoque..." class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-sm focus:outline-none focus:bg-white focus:border-[#009E38]" />
+        <div id="listaEstoque" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ABA 4: RESUMO DO CAIXA -->
+    <section id="tab-resumo" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs space-y-3">
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900">Dashboard Financeiro</h1>
+          <p class="text-xs text-slate-500">Visão geral de entradas, formas de pagamento e desempenho.</p>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div class="p-3.5 rounded-xl bg-[#E9F8EE] border border-[#B8E6C6]">
+            <p class="text-[11px] font-bold text-[#007D2C] uppercase">Total Recebido</p>
+            <p id="resumoTotalRecebido" class="text-xl font-extrabold text-slate-900 mt-0.5 tabular-nums">R$ 0,00</p>
+          </div>
+          <button type="button" onclick="abrirModalFiado()" class="text-left p-3.5 rounded-xl bg-[#FFF9DB] hover:bg-[#FFD100]/60 border border-[#F7C600] transition-all">
+            <p class="text-[11px] font-bold text-amber-900 uppercase">A Receber (Fiado) →</p>
+            <p id="resumoTotalFiado" class="text-xl font-extrabold text-slate-900 mt-0.5 tabular-nums">R$ 0,00</p>
+          </button>
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+            <p class="text-[11px] font-bold text-emerald-800 uppercase">Lucro no Mês</p>
+            <p id="resumoLucroMes" class="text-xl font-extrabold text-slate-900 mt-0.5 tabular-nums">R$ 0,00</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <p class="text-[11px] font-bold text-slate-500 uppercase">Lucro no Ano</p>
+            <p id="resumoLucroAno" class="text-xl font-extrabold text-slate-900 mt-0.5 tabular-nums">R$ 0,00</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <p class="text-[11px] font-bold text-slate-500 uppercase">Vendas Registradas</p>
+            <p id="resumoQtdVendas" class="text-base font-extrabold text-slate-900 tabular-nums">0</p>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <p class="text-[11px] font-bold text-slate-500 uppercase">Ticket Médio</p>
+            <p id="resumoTicketMedio" class="text-base font-extrabold text-slate-900 tabular-nums">R$ 0,00</p>
+          </div>
+        </div>
+
+        <!-- Gráficos Profissionais -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-1">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col">
+            <p class="text-xs font-extrabold text-slate-800 mb-2">Distribuição por Forma de Pagamento</p>
+            <div class="relative h-56 w-full flex items-center justify-center">
+              <canvas id="chartPagamentos"></canvas>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <p class="text-xs font-extrabold text-slate-800">Top Produtos (Faturamento)</p>
+              <select id="filtroMesTopProdutos" onchange="renderResumo()" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-[11px] font-bold text-slate-700 focus:outline-none focus:border-[#009E38]"></select>
+            </div>
+            <div class="relative h-56 w-full">
+              <canvas id="chartTopProdutos"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <p class="text-xs font-extrabold text-slate-800 mb-2">Por forma de pagamento</p>
+          <div id="resumoPagamentos" class="text-sm"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Navegação Inferior Fixa (Mobile-First) -->
+  <nav class="fixed bottom-0 inset-x-0 bg-white border-t-2 border-slate-200 z-30">
+    <div class="max-w-3xl mx-auto grid grid-cols-4 h-16">
+      <button onclick="switchTab('venda')" data-tab="venda" class="tab-btn flex flex-col items-center justify-center gap-1 text-[11px] font-extrabold text-[#009E38] bg-[#E9F8EE]">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span>Venda</span>
+      </button>
+      <button onclick="switchTab('historico')" data-tab="historico" class="tab-btn flex flex-col items-center justify-center gap-1 text-[11px] font-bold text-slate-500">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+        <span>Histórico</span>
+      </button>
+      <button onclick="switchTab('estoque')" data-tab="estoque" class="tab-btn flex flex-col items-center justify-center gap-1 text-[11px] font-bold text-slate-500">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        <span>Estoque</span>
+      </button>
+      <button onclick="switchTab('resumo')" data-tab="resumo" class="tab-btn flex flex-col items-center justify-center gap-1 text-[11px] font-bold text-slate-500">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span>Resumo</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[70] px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-all whitespace-nowrap"></div>
+
+  <!-- MODAL: CONFIRMAR VENDA -->
+  <div id="modalConfirmar" class="fixed inset-0 bg-slate-900/55 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-pop bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border-t-4 sm:border-2 border-[#009E38] max-h-[92vh] flex flex-col">
+      <div class="bg-[#009E38] px-4 py-3 flex items-center justify-between shrink-0">
+        <h3 class="text-white font-extrabold text-sm">Confirmar Venda</h3>
+        <button onclick="fecharModal('modalConfirmar')" class="min-w-[36px] min-h-[36px] rounded-full bg-white/20 text-white font-bold">&times;</button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto">
+        <div class="flex items-center justify-between p-3 rounded-xl bg-[#FFF9DB] border border-[#F7C600]">
+          <span class="text-xs font-extrabold text-slate-800">TOTAL</span>
+          <span id="modalTotalVenda" class="text-xl font-extrabold text-slate-900 tabular-nums">R$ 0,00</span>
+        </div>
+
+        <!-- Seletor Varejo / Atacado na confirmação -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200">
+          <button type="button" onclick="setModoPreco('VAREJO')" data-modo="VAREJO" class="modo-btn min-h-[40px] rounded-lg text-xs font-extrabold bg-[#009E38] text-white shadow-2xs transition-all">Varejo</button>
+          <button type="button" onclick="setModoPreco('ATACADO')" data-modo="ATACADO" class="modo-btn min-h-[40px] rounded-lg text-xs font-bold text-slate-600 transition-all">Atacado</button>
+        </div>
+
+        <!-- Desconto na hora do pagamento -->
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-slate-700">Desconto (opcional)</label>
+            <div class="flex gap-1">
+              <button type="button" onclick="setTipoDesconto('R$')" data-desc="R$" class="desc-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-[#009E38] text-white">R$</button>
+              <button type="button" onclick="setTipoDesconto('%')" data-desc="%" class="desc-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white border border-slate-300 text-slate-700">%</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="inputDesconto" oninput="atualizarDesconto()" type="number" step="0.01" min="0" placeholder="0,00" class="w-full min-h-[42px] px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-sm font-extrabold text-right" />
+            <span id="descontoAplicadoInfo" class="text-xs font-bold text-[#007D2C] whitespace-nowrap tabular-nums">- R$ 0,00</span>
+          </div>
+        </div>
+
+        <!-- 6 Formas de pagamento -->
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="setFormaPagamento('DINHEIRO')" data-pg="DINHEIRO" class="pg-btn min-h-[44px] rounded-xl text-xs font-extrabold border-2 border-[#009E38] bg-[#E9F8EE] text-[#007D2C]">Dinheiro</button>
+          <button type="button" onclick="setFormaPagamento('PIX')" data-pg="PIX" class="pg-btn min-h-[44px] rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700">Pix</button>
+          <button type="button" onclick="setFormaPagamento('DEBITO')" data-pg="DEBITO" class="pg-btn min-h-[44px] rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700">Débito</button>
+          <button type="button" onclick="setFormaPagamento('CREDITO')" data-pg="CREDITO" class="pg-btn min-h-[44px] rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700">Crédito</button>
+          <button type="button" onclick="setFormaPagamento('MISTO')" data-pg="MISTO" class="pg-btn min-h-[44px] rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700">Misto</button>
+          <button type="button" onclick="setFormaPagamento('FIADO')" data-pg="FIADO" class="pg-btn min-h-[44px] rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700">Fiado / Conta</button>
+        </div>
+
+        <!-- Bloco Dinheiro -->
+        <div id="blocoDinheiro" class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <label class="text-xs font-bold text-slate-700 block">Valor recebido (R$)</label>
+          <input id="valorRecebido" oninput="calcularTroco()" type="number" step="0.01" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-extrabold" />
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="setValorRapido('exato')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-[11px] font-bold">Exato</button>
+            <button type="button" onclick="setValorRapido(20)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-[11px] font-bold">R$ 20</button>
+            <button type="button" onclick="setValorRapido(50)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-[11px] font-bold">R$ 50</button>
+            <button type="button" onclick="setValorRapido(100)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-[11px] font-bold">R$ 100</button>
+          </div>
+          <div class="flex items-center justify-between text-sm font-extrabold pt-1">
+            <span>Troco:</span>
+            <span id="valorTroco" class="text-[#007D2C] tabular-nums">R$ 0,00</span>
+          </div>
+        </div>
+
+        <!-- Bloco Crédito -->
+        <div id="blocoCredito" class="hidden space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <label class="text-xs font-bold text-slate-700 block">Parcelamento</label>
+          <select id="selectParcelas" onchange="atualizarParcelas()" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold">
+            <option value="1">1x (à vista)</option>
+            <option value="2">2x</option>
+            <option value="3">3x</option>
+            <option value="4">4x</option>
+            <option value="5">5x</option>
+            <option value="6">6x</option>
+          </select>
+          <p id="valorParcelaInfo" class="text-xs font-extrabold text-[#007D2C]"></p>
+        </div>
+
+        <!-- Bloco Misto -->
+        <div id="blocoMisto" class="hidden space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div class="grid grid-cols-2 gap-2">
+            <select id="mistoForma1" onchange="atualizarMisto()" class="min-h-[40px] px-2 rounded-lg border border-slate-300 bg-white text-xs font-bold">
+              <option value="DINHEIRO">Dinheiro</option>
+              <option value="PIX">Pix</option>
+              <option value="DEBITO">Débito</option>
+              <option value="CREDITO">Crédito</option>
+            </select>
+            <input id="mistoValor1" oninput="atualizarMisto(1)" type="number" step="0.01" class="min-h-[40px] px-2 rounded-lg border border-slate-300 bg-white text-xs font-extrabold text-right" />
+            <select id="mistoForma2" onchange="atualizarMisto()" class="min-h-[40px] px-2 rounded-lg border border-slate-300 bg-white text-xs font-bold">
+              <option value="PIX">Pix</option>
+              <option value="DINHEIRO">Dinheiro</option>
+              <option value="DEBITO">Débito</option>
+              <option value="CREDITO">Crédito</option>
+            </select>
+            <input id="mistoValor2" oninput="atualizarMisto(2)" type="number" step="0.01" class="min-h-[40px] px-2 rounded-lg border border-slate-300 bg-white text-xs font-extrabold text-right" />
+          </div>
+          <div id="mistoTrocoWrap" class="hidden space-y-1 pt-1">
+            <label class="text-[11px] font-bold text-slate-600">Dinheiro recebido (p/ troco)</label>
+            <input id="mistoRecebidoDinheiro" oninput="atualizarMisto()" type="number" step="0.01" class="w-full min-h-[38px] px-2 rounded-lg border border-slate-300 bg-white text-xs font-bold" />
+            <p class="text-xs font-bold text-[#007D2C]">Troco: <span id="mistoTrocoValor">R$ 0,00</span></p>
+          </div>
+        </div>
+
+        <!-- Bloco Fiado -->
+        <div id="blocoFiado" class="hidden space-y-2 bg-[#FFF9DB] p-3 rounded-xl border border-[#F7C600]">
+          <label class="text-xs font-bold text-amber-900 block">Data combinada para pagar</label>
+          <input id="inputDataFiado" type="date" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#F7C600] bg-white text-sm font-bold" />
+        </div>
+
+        <div>
+          <label class="text-xs font-bold text-slate-700">Nome do cliente <span id="labelClienteOpcional" class="text-slate-400 font-medium">(opcional)</span></label>
+          <input id="inputNomeCliente" type="text" placeholder="Ex: Dona Maria" class="mt-1 w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button onclick="copiarResumoWhatsApp()" class="min-h-[48px] px-3.5 rounded-xl bg-[#FFD100] text-slate-900 border border-[#F7C600] text-xs font-extrabold whitespace-nowrap">WhatsApp</button>
+          <button onclick="gerarPDFRascunho()" class="min-h-[48px] px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-extrabold whitespace-nowrap">PDF</button>
+          <button onclick="registrarVenda()" class="flex-1 min-h-[48px] rounded-xl bg-[#009E38] hover:bg-[#00B046] text-white text-sm font-extrabold shadow-xs active:scale-95 transition-all">Confirmar Venda</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DETALHES / BAIXA DE FIADO -->
+  <div id="modalDetalhes" class="fixed inset-0 bg-slate-900/55 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-pop bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border-t-4 sm:border-2 border-[#009E38]">
+      <div class="bg-[#FFD100] px-4 py-3 flex items-center justify-between">
+        <h3 id="detalhesTitulo" class="text-slate-900 font-extrabold text-sm">Detalhes da Venda</h3>
+        <button onclick="fecharModal('modalDetalhes')" class="min-w-[36px] min-h-[36px] rounded-full bg-white/80 font-bold">&times;</button>
+      </div>
+      <div id="detalhesConteudo" class="p-4 space-y-3 max-h-[75vh] overflow-y-auto text-sm"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: PRODUTO (NOVO / EDITAR) -->
+  <div id="modalProduto" class="fixed inset-0 bg-slate-900/55 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-pop bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border-t-4 sm:border-2 border-[#009E38]">
+      <div class="bg-[#009E38] px-4 py-3 flex items-center justify-between">
+        <h3 id="prodModalTitulo" class="text-white font-extrabold text-sm">Produto</h3>
+        <button onclick="fecharModal('modalProduto')" class="min-w-[36px] min-h-[36px] rounded-full bg-white/20 text-white font-bold">&times;</button>
+      </div>
+      <div class="p-4 grid grid-cols-2 gap-3 text-sm">
+        <div class="col-span-2">
+          <label class="text-xs font-bold text-slate-700">Nome do produto *</label>
+          <input id="prodNome" type="text" class="mt-1 w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div class="col-span-2">
+          <label class="text-xs font-bold text-slate-700">Apelidos de busca</label>
+          <input id="prodApelidos" type="text" class="mt-1 w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-700">Categoria</label>
+          <select id="prodCategoria" class="mt-1 w-full min-h-[44px] px-2.5 py-2 rounded-xl border border-slate-300 bg-white">
+            <option>Papelaria</option>
+            <option>Bazar &amp; Utilidades</option>
+            <option>Elétrica / Ferramentas</option>
+            <option>Brinquedos</option>
+            <option>Variedades / Outros</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-700">Preço de custo (R$)</label>
+          <input id="prodCusto" type="number" step="0.01" class="mt-1 w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-700">Preço de venda (R$) *</label>
+          <input id="prodPreco" type="number" step="0.01" class="mt-1 w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 font-extrabold" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-700">Preço Atacado (R$)</label>
+          <input id="prodPrecoAtacado" type="number" step="0.01" class="mt-1 w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 font-extrabold text-[#007D2C]" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-700">Quantidade</label>
+          <input id="prodEstoque" type="number" class="mt-1 w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-700">Estoque mínimo</label>
+          <input id="prodMinimo" type="number" class="mt-1 w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div class="col-span-2 flex gap-2 pt-1">
+          <button onclick="fecharModal('modalProduto')" class="flex-1 min-h-[48px] rounded-xl border border-slate-200 text-xs font-bold text-slate-600">Cancelar</button>
+          <button onclick="salvarProduto()" class="flex-1 min-h-[48px] rounded-xl bg-[#009E38] text-white text-xs font-extrabold">Salvar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DEVEDORES / FIADO A RECEBER -->
+  <div id="modalFiado" class="fixed inset-0 bg-slate-900/55 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-pop bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border-t-4 sm:border-2 border-[#009E38]">
+      <div class="bg-[#FFD100] px-4 py-3 flex items-center justify-between">
+        <div>
+          <h3 class="text-slate-900 font-extrabold text-sm">Fiado / A Receber</h3>
+          <p id="modalFiadoSub" class="text-[11px] text-slate-700 font-semibold">Contas em aberto e datas combinadas</p>
+        </div>
+        <button onclick="fecharModal('modalFiado')" class="min-w-[36px] min-h-[36px] rounded-full bg-white/80 font-bold">&times;</button>
+      </div>
+      <div class="p-4 space-y-2.5 max-h-[70vh] overflow-y-auto" id="listaFiadoModal"></div>
+      <div class="p-4 pt-0">
+        <button onclick="fecharModal('modalFiado')" class="w-full min-h-[46px] rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'brasil_variedades_mobile_v4';
+    const DEFAULT_STATE = {
+      products: [
+        // Papelaria
+        { id: 1, name: 'Caderno 10 Matérias', aliases: 'caderno escola grande', category: 'Papelaria', cost: 11.00, price: 18.90, wholesalePrice: 15.50, stock: 16, min: 5 },
+        { id: 8, name: 'Caneta Azul Esferográfica', aliases: 'caneta bic', category: 'Papelaria', cost: 0.80, price: 2.00, wholesalePrice: 1.50, stock: 35, min: 10 },
+        { id: 11, name: 'Mochila Escolar Simples', aliases: 'mochila bolsa', category: 'Papelaria', cost: 32.00, price: 59.90, wholesalePrice: 49.00, stock: 6, min: 2 },
+        { id: 15, name: 'Caneta Preta Esferográfica', aliases: 'caneta bic preta', category: 'Papelaria', cost: 0.80, price: 2.00, wholesalePrice: 1.50, stock: 30, min: 10 },
+        { id: 16, name: 'Lápis Preto HB', aliases: 'lapis escrever escola', category: 'Papelaria', cost: 0.60, price: 1.50, wholesalePrice: 1.10, stock: 50, min: 15 },
+        { id: 17, name: 'Borracha Branca Escolar', aliases: 'borracha apagar', category: 'Papelaria', cost: 0.70, price: 1.50, wholesalePrice: 1.10, stock: 40, min: 12 },
+        { id: 18, name: 'Apontador com Depósito', aliases: 'apontador lapis', category: 'Papelaria', cost: 1.50, price: 3.50, wholesalePrice: 2.60, stock: 25, min: 8 },
+        { id: 19, name: 'Cola Branca 90g', aliases: 'cola escolar papel', category: 'Papelaria', cost: 2.20, price: 4.50, wholesalePrice: 3.50, stock: 20, min: 6 },
+        { id: 20, name: 'Caderno Brochura 96 Folhas', aliases: 'caderno pequeno capa dura', category: 'Papelaria', cost: 5.50, price: 10.90, wholesalePrice: 8.50, stock: 22, min: 6 },
+        { id: 21, name: 'Marca-Texto Amarelo', aliases: 'caneta marca texto', category: 'Papelaria', cost: 1.80, price: 4.00, wholesalePrice: 3.00, stock: 28, min: 8 },
+        { id: 22, name: 'Tesoura Escolar sem Ponta', aliases: 'tesoura cortar papel', category: 'Papelaria', cost: 3.00, price: 6.50, wholesalePrice: 5.00, stock: 18, min: 5 },
+        { id: 23, name: 'Papel Sulfite A4 (100 fls)', aliases: 'folha oficio chamex', category: 'Papelaria', cost: 6.00, price: 11.90, wholesalePrice: 9.50, stock: 15, min: 5 },
+
+        // Bazar & Utilidades
+        { id: 2, name: 'Copo de Vidro Americano', aliases: 'copo vidro', category: 'Bazar & Utilidades', cost: 1.90, price: 3.50, wholesalePrice: 2.80, stock: 42, min: 12 },
+        { id: 7, name: 'Pote Plástico 1L', aliases: 'vasilha pote tampa', category: 'Bazar & Utilidades', cost: 3.40, price: 7.00, wholesalePrice: 5.50, stock: 3, min: 5 },
+        { id: 9, name: 'Garrafa Térmica 1L', aliases: 'garrafa cafe', category: 'Bazar & Utilidades', cost: 22.00, price: 38.90, wholesalePrice: 32.00, stock: 10, min: 4 },
+        { id: 13, name: 'Vassoura de Pelo Sintético', aliases: 'vassoura limpeza', category: 'Bazar & Utilidades', cost: 9.00, price: 16.50, wholesalePrice: 13.50, stock: 12, min: 4 },
+        { id: 24, name: 'Rodo de Plástico 40cm', aliases: 'rodo puxar agua limpeza', category: 'Bazar & Utilidades', cost: 8.50, price: 15.90, wholesalePrice: 12.90, stock: 10, min: 3 },
+        { id: 25, name: 'Balde Plástico 10L', aliases: 'balde agua limpeza', category: 'Bazar & Utilidades', cost: 7.00, price: 13.50, wholesalePrice: 10.90, stock: 14, min: 4 },
+        { id: 26, name: 'Pano de Prato Estampado', aliases: 'pano cozinha louca', category: 'Bazar & Utilidades', cost: 2.80, price: 6.00, wholesalePrice: 4.50, stock: 36, min: 10 },
+        { id: 27, name: 'Esponja de Aço (pacote)', aliases: 'bombril palha aco', category: 'Bazar & Utilidades', cost: 1.80, price: 3.50, wholesalePrice: 2.80, stock: 45, min: 12 },
+        { id: 28, name: 'Tábua de Corte Plástica', aliases: 'tabua carne cozinha', category: 'Bazar & Utilidades', cost: 7.50, price: 14.90, wholesalePrice: 11.90, stock: 9, min: 3 },
+        { id: 29, name: 'Jarra de Plástico 2L', aliases: 'jarra suco agua', category: 'Bazar & Utilidades', cost: 5.20, price: 10.50, wholesalePrice: 8.20, stock: 16, min: 5 },
+        { id: 30, name: 'Kit Talheres (Garfo/Faca)', aliases: 'talher colher inox', category: 'Bazar & Utilidades', cost: 12.00, price: 22.90, wholesalePrice: 18.50, stock: 11, min: 4 },
+        { id: 31, name: 'Garrafa de Água Squeeze 700ml', aliases: 'garrafa academia escola', category: 'Bazar & Utilidades', cost: 6.00, price: 12.90, wholesalePrice: 9.90, stock: 20, min: 6 },
+
+        // Elétrica / Ferramentas
+        { id: 3, name: 'Lâmpada LED 9W Branca', aliases: 'lampada led', category: 'Elétrica / Ferramentas', cost: 4.50, price: 8.90, wholesalePrice: 7.00, stock: 4, min: 6 },
+        { id: 4, name: 'Fita Isolante 20m', aliases: 'fita eletrica preta', category: 'Elétrica / Ferramentas', cost: 3.80, price: 7.50, wholesalePrice: 6.00, stock: 11, min: 4 },
+        { id: 5, name: 'Extensão Elétrica 3m', aliases: 'extensao filtro', category: 'Elétrica / Ferramentas', cost: 8.50, price: 14.90, wholesalePrice: 12.50, stock: 8, min: 3 },
+        { id: 10, name: 'Pilha Alcalina AA (cartela)', aliases: 'pilha controle', category: 'Elétrica / Ferramentas', cost: 4.20, price: 8.50, wholesalePrice: 6.80, stock: 24, min: 8 },
+        { id: 32, name: 'Pilha Palito AAA (cartela)', aliases: 'pilha fina controle', category: 'Elétrica / Ferramentas', cost: 4.20, price: 8.50, wholesalePrice: 6.80, stock: 20, min: 8 },
+        { id: 33, name: 'Adaptador Benajmin (T)', aliases: 'benjamim tomada te', category: 'Elétrica / Ferramentas', cost: 3.20, price: 6.90, wholesalePrice: 5.20, stock: 25, min: 8 },
+        { id: 34, name: 'Trena Manual 3 Metros', aliases: 'trena medir fita', category: 'Elétrica / Ferramentas', cost: 6.50, price: 12.90, wholesalePrice: 9.90, stock: 10, min: 3 },
+        { id: 35, name: 'Cadeado Latão 30mm', aliases: 'cadeado chave seguranca', category: 'Elétrica / Ferramentas', cost: 11.50, price: 21.90, wholesalePrice: 17.50, stock: 8, min: 3 },
+        { id: 36, name: 'Cola Instantânea 20g', aliases: 'super bonder cola', category: 'Elétrica / Ferramentas', cost: 4.00, price: 8.50, wholesalePrice: 6.50, stock: 18, min: 6 },
+
+        // Brinquedos
+        { id: 6, name: 'Carrinho Miniatura', aliases: 'brinquedo carro', category: 'Brinquedos', cost: 6.00, price: 12.00, wholesalePrice: 9.50, stock: 9, min: 3 },
+        { id: 12, name: 'Bola de Borracha Infantil', aliases: 'bola brinquedo', category: 'Brinquedos', cost: 5.50, price: 11.00, wholesalePrice: 8.50, stock: 14, min: 4 },
+        { id: 37, name: 'Boneca Mini Infantil', aliases: 'boneca brinquedo menina', category: 'Brinquedos', cost: 12.00, price: 24.90, wholesalePrice: 19.90, stock: 7, min: 3 },
+        { id: 38, name: 'Kit Massinha de Modelar', aliases: 'massinha crianca brinquedo', category: 'Brinquedos', cost: 4.80, price: 9.90, wholesalePrice: 7.50, stock: 15, min: 5 },
+        { id: 39, name: 'Corda de Pular Infantil', aliases: 'corda pular exercicio', category: 'Brinquedos', cost: 4.50, price: 9.50, wholesalePrice: 7.20, stock: 12, min: 4 },
+
+        // Variedades / Outros
+        { id: 14, name: 'Fone de Ouvido com Fio', aliases: 'fone celular', category: 'Variedades / Outros', cost: 6.50, price: 15.00, wholesalePrice: 11.00, stock: 18, min: 5 },
+        { id: 40, name: 'Cabo USB Tipo-C 1m', aliases: 'cabo carregador celular', category: 'Variedades / Outros', cost: 7.00, price: 15.90, wholesalePrice: 12.00, stock: 22, min: 6 },
+        { id: 41, name: 'Guarda-Chuva Compacto', aliases: 'sombrinha chuva', category: 'Variedades / Outros', cost: 16.00, price: 29.90, wholesalePrice: 24.00, stock: 9, min: 3 },
+        { id: 42, name: 'Lanterna LED Recarregável', aliases: 'lanterna luz emergencia', category: 'Variedades / Outros', cost: 14.00, price: 26.90, wholesalePrice: 21.50, stock: 7, min: 3 }
+      ],
+      cart: [],
+      sales: [
+        {
+          id: 1001, dateISO: '2026-12-29', client: '', method: 'PIX', parcelas: 1, mistoPartes: [], dueDate: '', discount: 0,
+          total: 25.90, paid: 25.90, payments: [], troco: 0, status: 'paga', createdAt: 'Hoje, 09:15',
+          items: [{ productId: 1, name: 'Caderno 10 Matérias', qty: 1, price: 18.90 }, { productId: 7, name: 'Pote Plástico 1L', qty: 1, price: 7.00 }]
+        },
+        {
+          id: 1002, dateISO: '2026-12-28', client: 'Dona Maria', method: 'FIADO', parcelas: 1, mistoPartes: [], dueDate: '2027-01-05', discount: 0,
+          total: 28.00, paid: 0, payments: [], troco: 0, status: 'aberta', createdAt: '28/12/2026, 16:40',
+          items: [{ productId: 2, name: 'Copo de Vidro Americano', qty: 8, price: 3.50 }]
+        },
+        {
+          id: 1003, dateISO: '2026-12-27', client: 'Seu Carlos', method: 'DINHEIRO', parcelas: 1, mistoPartes: [], dueDate: '', discount: 0,
+          total: 53.80, paid: 53.80, payments: [], troco: 6.20, status: 'paga', createdAt: '27/12/2026, 14:20',
+          items: [{ productId: 9, name: 'Garrafa Térmica 1L', qty: 1, price: 38.90 }, { productId: 5, name: 'Extensão Elétrica 3m', qty: 1, price: 14.90 }]
+        },
+        {
+          id: 1004, dateISO: '2026-12-22', client: 'Ana Paula', method: 'CREDITO', parcelas: 2, mistoPartes: [], dueDate: '', discount: 5.00,
+          total: 74.80, paid: 74.80, payments: [], troco: 0, status: 'paga', createdAt: '22/12/2026, 11:05',
+          items: [{ productId: 11, name: 'Mochila Escolar Simples', qty: 1, price: 59.90 }, { productId: 1, name: 'Caderno 10 Matérias', qty: 1, price: 18.90 }]
+        },
+        {
+          id: 1005, dateISO: '2026-12-19', client: 'Roberto Lima', method: 'FIADO', parcelas: 1, mistoPartes: [], dueDate: '2026-12-30', discount: 0,
+          total: 45.00, paid: 20.00, payments: [{ method: 'PIX', value: 20.00 }], troco: 0, status: 'parcial', createdAt: '19/12/2026, 17:30',
+          items: [{ productId: 14, name: 'Fone de Ouvido com Fio', qty: 3, price: 15.00 }]
+        },
+        {
+          id: 1006, dateISO: '2026-12-14', client: '', method: 'DEBITO', parcelas: 1, mistoPartes: [], dueDate: '', discount: 0,
+          total: 33.00, paid: 33.00, payments: [], troco: 0, status: 'paga', createdAt: '14/12/2026, 10:12',
+          items: [{ productId: 13, name: 'Vassoura de Pelo Sintético', qty: 2, price: 16.50 }]
+        },
+        {
+          id: 1007, dateISO: '2026-12-10', client: 'Mercadinho Central', method: 'MISTO', parcelas: 1,
+          mistoPartes: [{ method: 'PIX', value: 50.00 }, { method: 'DINHEIRO', value: 24.00 }], dueDate: '', discount: 0,
+          total: 74.00, paid: 74.00, payments: [], troco: 0, status: 'paga', createdAt: '10/12/2026, 15:45',
+          items: [{ productId: 2, name: 'Copo de Vidro Americano (Atacado)', qty: 20, price: 2.80 }, { productId: 8, name: 'Caneta Azul Esferográfica (Atacado)', qty: 12, price: 1.50 }]
+        },
+        {
+          id: 1008, dateISO: '2026-11-26', client: 'Juliana Souza', method: 'PIX', parcelas: 1, mistoPartes: [], dueDate: '', discount: 0,
+          total: 62.90, paid: 62.90, payments: [], troco: 0, status: 'paga', createdAt: '26/11/2026, 13:18',
+          items: [{ productId: 9, name: 'Garrafa Térmica 1L', qty: 1, price: 38.90 }, { productId: 6, name: 'Carrinho Miniatura', qty: 2, price: 12.00 }]
+        },
+        {
+          id: 1009, dateISO: '2026-11-18', client: '', method: 'DINHEIRO', parcelas: 1, mistoPartes: [], dueDate: '', discount: 0,
+          total: 35.60, paid: 35.60, payments: [], troco: 4.40, status: 'paga', createdAt: '18/11/2026, 09:50',
+          items: [{ productId: 3, name: 'Lâmpada LED 9W Branca', qty: 4, price: 8.90 }]
+        },
+        {
+          id: 1010, dateISO: '2026-11-09', client: 'Pedro Alves', method: 'CREDITO', parcelas: 3, mistoPartes: [], dueDate: '', discount: 0,
+          total: 119.80, paid: 119.80, payments: [], troco: 0, status: 'paga', createdAt: '09/11/2026, 18:05',
+          items: [{ productId: 11, name: 'Mochila Escolar Simples', qty: 2, price: 59.90 }]
+        },
+        {
+          id: 1011, dateISO: '2026-11-04', client: 'Cláudia Mendes', method: 'FIADO', parcelas: 1, mistoPartes: [], dueDate: '2026-12-20', discount: 0,
+          total: 33.50, paid: 0, payments: [], troco: 0, status: 'aberta', createdAt: '04/11/2026, 11:25',
+          items: [{ productId: 10, name: 'Pilha Alcalina AA (cartela)', qty: 3, price: 8.50 }, { productId: 8, name: 'Caneta Azul Esferográfica', qty: 4, price: 2.00 }]
+        },
+        {
+          id: 1012, dateISO: '2026-10-25', client: '', method: 'PIX', parcelas: 1, mistoPartes: [], dueDate: '', discount: 0,
+          total: 44.00, paid: 44.00, payments: [], troco: 0, status: 'paga', createdAt: '25/10/2026, 15:10',
+          items: [{ productId: 12, name: 'Bola de Borracha Infantil', qty: 4, price: 11.00 }]
+        },
+        {
+          id: 1013, dateISO: '2026-10-12', client: 'Lucas Ferreira', method: 'DEBITO', parcelas: 1, mistoPartes: [], dueDate: '', discount: 0,
+          total: 37.80, paid: 37.80, payments: [], troco: 0, status: 'paga', createdAt: '12/10/2026, 10:40',
+          items: [{ productId: 1, name: 'Caderno 10 Matérias', qty: 2, price: 18.90 }]
+        },
+        {
+          id: 1014, dateISO: '2026-10-03', client: 'Oficina Silva', method: 'DINHEIRO', parcelas: 1, mistoPartes: [], dueDate: '', discount: 2.00,
+          total: 42.70, paid: 42.70, payments: [], troco: 7.30, status: 'paga', createdAt: '03/10/2026, 16:02',
+          items: [{ productId: 4, name: 'Fita Isolante 20m', qty: 2, price: 7.50 }, { productId: 5, name: 'Extensão Elétrica 3m', qty: 2, price: 14.90 }]
+        }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    let state = loadState();
+    let categoriaAtiva = 'Todas';
+    let filtroHistorico = 'TODAS';
+    let formaPagamento = 'DINHEIRO';
+    let detalhesVendaId = null;
+    let editandoProdutoId = null;
+    let modoPreco = 'VAREJO';
+    let tipoDesconto = 'R$';
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function fmtBRL(v) {
+      return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function fmtDataBR(iso) {
+      if (!iso) return 'Não combinada';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function formatNow() {
+      const d = new Date();
+      return `Hoje, ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+    }
+
+    function labelMetodo(m) {
+      const map = { DINHEIRO: 'Dinheiro', PIX: 'Pix', DEBITO: 'Débito', CREDITO: 'Crédito', MISTO: 'Misto', FIADO: 'Fiado' };
+      return map[m] || m;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    function abrirModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function fecharModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    // NAVEGAÇÃO
+    function switchTab(tab) {
+      ['venda', 'historico', 'estoque', 'resumo'].forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'tab-btn flex flex-col items-center justify-center gap-1 text-[11px] font-extrabold text-[#009E38] bg-[#E9F8EE]'
+          : 'tab-btn flex flex-col items-center justify-center gap-1 text-[11px] font-bold text-slate-500';
+      });
+      renderAll();
+    }
+
+    // VENDA
+    function getPrecoProduto(p) {
+      if (modoPreco === 'ATACADO' && p.wholesalePrice && p.wholesalePrice > 0) {
+        return Number(p.wholesalePrice);
+      }
+      return Number(p.price || 0);
+    }
+
+    function getTotalCarrinho() {
+      return state.cart.reduce((s, i) => s + (Number(i.price || 0) * Number(i.qty || 0)), 0);
+    }
+
+    function getDescontoValor() {
+      const sub = getTotalCarrinho();
+      const input = document.getElementById('inputDesconto');
+      const raw = input ? (parseFloat(input.value) || 0) : 0;
+      if (raw <= 0) return 0;
+      const val = tipoDesconto === '%' ? sub * (raw / 100) : raw;
+      return Math.min(sub, Number(val.toFixed(2)));
+    }
+
+    function getTotalComDesconto() {
+      return Math.max(0, Number((getTotalCarrinho() - getDescontoValor()).toFixed(2)));
+    }
+
+    function setTipoDesconto(tipo) {
+      tipoDesconto = tipo;
+      document.querySelectorAll('.desc-btn').forEach(btn => {
+        const active = btn.dataset.desc === tipo;
+        btn.className = active
+          ? 'desc-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-[#009E38] text-white'
+          : 'desc-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white border border-slate-300 text-slate-700';
+      });
+      atualizarDesconto();
+    }
+
+    function renderCategoriasVenda() {
+      const cats = ['Todas', ...new Set(state.products.map(p => p.category))];
+      document.getElementById('categoriasVenda').innerHTML = cats.map(cat => {
+        const active = categoriaAtiva === cat;
+        return `<button type="button" onclick="setCategoriaVenda('${cat}')" class="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${active ? 'bg-[#009E38] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${cat}</button>`;
+      }).join('');
+    }
+
+    function setCategoriaVenda(cat) {
+      categoriaAtiva = cat;
+      renderCategoriasVenda();
+      renderProdutosVenda();
+    }
+
+    function renderProdutosVenda() {
+      const q = (document.getElementById('buscaVenda').value || '').toLowerCase().trim();
+      const filtered = state.products.filter(p => {
+        if (categoriaAtiva !== 'Todas' && p.category !== categoriaAtiva) return false;
+        if (!q) return true;
+        return p.name.toLowerCase().includes(q)
+          || (p.aliases || '').toLowerCase().includes(q)
+          || (p.category || '').toLowerCase().includes(q);
+      });
+
+      document.getElementById('listaProdutosVenda').innerHTML = filtered.length === 0
+        ? `<p class="text-sm text-slate-400 text-center py-6">Nenhum produto encontrado.</p>`
+        : filtered.map(p => {
+          const preco = getPrecoProduto(p);
+          return `
+            <div class="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-sm font-extrabold text-slate-900 truncate">${p.name}</p>
+                <p class="text-xs text-slate-500">${p.category} • Estoque: ${p.stock}</p>
+                <p class="text-sm font-extrabold text-[#007D2C] mt-0.5 tabular-nums">${fmtBRL(preco)}</p>
+              </div>
+              <button type="button" onclick="addAoCarrinho(${p.id})" class="min-h-[42px] px-3.5 rounded-xl bg-[#009E38] hover:bg-[#00B046] text-white text-xs font-extrabold whitespace-nowrap shrink-0 active:scale-95 transition-all">
+                + Adicionar
+              </button>
+            </div>
+          `;
+        }).join('');
+    }
+
+    function addAoCarrinho(productId) {
+      const p = state.products.find(x => x.id === productId);
+      if (!p) return;
+      const existing = state.cart.find(i => !i.avulso && i.productId === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.cart.push({
+          id: Date.now() + Math.random(),
+          productId: p.id,
+          name: p.name + (modoPreco === 'ATACADO' ? ' (Atacado)' : ''),
+          price: getPrecoProduto(p),
+          qty: 1,
+          avulso: false,
+          modo: modoPreco
+        });
+      }
+      saveState();
+      renderCarrinho();
+      showToast(`+1 ${p.name}`);
+    }
+
+    function alterarQtdCarrinho(itemId, delta) {
+      const item = state.cart.find(i => i.id === itemId);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        state.cart = state.cart.filter(i => i.id !== itemId);
+      }
+      saveState();
+      renderCarrinho();
+    }
+
+    function limparCarrinho() {
+      state.cart = [];
+      saveState();
+      renderCarrinho();
+    }
+
+    function setModoPreco(modo) {
+      modoPreco = modo;
+      document.querySelectorAll('.modo-btn').forEach(btn => {
+        const active = btn.dataset.modo === modo;
+        btn.className = active
+          ? 'modo-btn min-h-[40px] rounded-lg text-xs font-extrabold bg-[#009E38] text-white shadow-2xs transition-all'
+          : 'modo-btn min-h-[40px] rounded-lg text-xs font-bold text-slate-600 transition-all';
+      });
+      // Recalcula o preço de todos os itens do carrinho conforme o modo escolhido
+      state.cart.forEach(item => {
+        if (!item.avulso && item.productId) {
+          const p = state.products.find(x => x.id === item.productId);
+          if (p) {
+            item.price = getPrecoProduto(p);
+            item.name = p.name + (modoPreco === 'ATACADO' ? ' (Atacado)' : '');
+            item.modo = modoPreco;
+          }
+        }
+      });
+      saveState();
+      renderCarrinho();
+      renderProdutosVenda();
+      atualizarDesconto();
+    }
+
+    function atualizarDesconto() {
+      const desc = getDescontoValor();
+      const total = getTotalComDesconto();
+      const infoEl = document.getElementById('descontoAplicadoInfo');
+      if (infoEl) infoEl.textContent = `- ${fmtBRL(desc)}`;
+      const totalEl = document.getElementById('modalTotalVenda');
+      if (totalEl) totalEl.textContent = fmtBRL(total);
+      if (formaPagamento === 'DINHEIRO') calcularTroco();
+      if (formaPagamento === 'CREDITO') atualizarParcelas();
+      if (formaPagamento === 'MISTO') {
+        document.getElementById('mistoValor1').value = (total / 2).toFixed(2);
+        document.getElementById('mistoValor2').value = (total - Number((total / 2).toFixed(2))).toFixed(2);
+        atualizarMisto();
+      }
+    }
+
+    function renderCarrinho() {
+      const qtd = state.cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById('qtdCarrinho').textContent = qtd;
+      document.getElementById('totalCarrinho').textContent = fmtBRL(getTotalCarrinho());
+      document.getElementById('itensCarrinho').innerHTML = state.cart.length === 0
+        ? ''
+        : state.cart.map(i => `
+          <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-900 truncate">${i.name}</p>
+              <p class="text-[11px] text-slate-500">${fmtBRL(i.price * i.qty)}</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="alterarQtdCarrinho(${i.id}, -1)" class="w-8 h-8 rounded-lg bg-white border border-slate-200 font-extrabold text-sm">-</button>
+              <span class="w-6 text-center text-xs font-extrabold">${i.qty}</span>
+              <button onclick="alterarQtdCarrinho(${i.id}, 1)" class="w-8 h-8 rounded-lg bg-white border border-slate-200 font-extrabold text-sm">+</button>
+            </div>
+          </div>
+        `).join('');
+    }
+
+    // CONFIRMAR VENDA
+    function abrirConfirmarVenda() {
+      if (state.cart.length === 0) return showToast('Adicione pelo menos um produto.');
+      modoPreco = 'VAREJO';
+      document.querySelectorAll('.modo-btn').forEach(btn => {
+        const active = btn.dataset.modo === modoPreco;
+        btn.className = active
+          ? 'modo-btn min-h-[40px] rounded-lg text-xs font-extrabold bg-[#009E38] text-white shadow-2xs transition-all'
+          : 'modo-btn min-h-[40px] rounded-lg text-xs font-bold text-slate-600 transition-all';
+      });
+      const total = getTotalCarrinho();
+      if (document.getElementById('inputDesconto')) document.getElementById('inputDesconto').value = '';
+      if (document.getElementById('descontoAplicadoInfo')) document.getElementById('descontoAplicadoInfo').textContent = '- R$ 0,00';
+      document.getElementById('modalTotalVenda').textContent = fmtBRL(total);
+      document.getElementById('valorRecebido').value = total.toFixed(2);
+      document.getElementById('inputNomeCliente').value = '';
+      document.getElementById('selectParcelas').value = '1';
+      document.getElementById('mistoValor1').value = (total / 2).toFixed(2);
+      document.getElementById('mistoValor2').value = (total - Number((total / 2).toFixed(2))).toFixed(2);
+      document.getElementById('mistoRecebidoDinheiro').value = '';
+      document.getElementById('inputDataFiado').value = '';
+      setTipoDesconto('R$');
+      setFormaPagamento('DINHEIRO');
+      abrirModal('modalConfirmar');
+    }
+
+    function setFormaPagamento(pg) {
+      formaPagamento = pg;
+      document.querySelectorAll('.pg-btn').forEach(btn => {
+        const active = btn.dataset.pg === pg;
+        btn.className = active
+          ? 'pg-btn min-h-[44px] rounded-xl text-xs font-extrabold border-2 border-[#009E38] bg-[#E9F8EE] text-[#007D2C]'
+          : 'pg-btn min-h-[44px] rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700';
+      });
+      document.getElementById('blocoDinheiro').classList.toggle('hidden', pg !== 'DINHEIRO');
+      document.getElementById('blocoCredito').classList.toggle('hidden', pg !== 'CREDITO');
+      document.getElementById('blocoMisto').classList.toggle('hidden', pg !== 'MISTO');
+      document.getElementById('blocoFiado').classList.toggle('hidden', pg !== 'FIADO');
+      document.getElementById('labelClienteOpcional').textContent = pg === 'FIADO' ? '(recomendado)' : '(opcional)';
+      if (pg === 'DINHEIRO') calcularTroco();
+      if (pg === 'CREDITO') atualizarParcelas();
+      if (pg === 'MISTO') atualizarMisto();
+    }
+
+    function setValorRapido(val) {
+      const total = getTotalComDesconto();
+      document.getElementById('valorRecebido').value = (val === 'exato' ? total : val).toFixed(2);
+      calcularTroco();
+    }
+
+    function atualizarParcelas() {
+      const total = getTotalComDesconto();
+      const n = parseInt(document.getElementById('selectParcelas').value, 10) || 1;
+      document.getElementById('valorParcelaInfo').textContent = `${n}x de ${fmtBRL(total / n)}`;
+    }
+
+    function atualizarMisto(changed) {
+      const total = getTotalComDesconto();
+      let v1 = parseFloat(document.getElementById('mistoValor1').value) || 0;
+      let v2 = parseFloat(document.getElementById('mistoValor2').value) || 0;
+      if (changed === 1) {
+        v1 = Math.max(0, Math.min(total, v1));
+        v2 = Math.max(0, Number((total - v1).toFixed(2)));
+        document.getElementById('mistoValor2').value = v2.toFixed(2);
+      } else if (changed === 2) {
+        v2 = Math.max(0, Math.min(total, v2));
+        v1 = Math.max(0, Number((total - v2).toFixed(2)));
+        document.getElementById('mistoValor1').value = v1.toFixed(2);
+      }
+      const f1 = document.getElementById('mistoForma1').value;
+      const f2 = document.getElementById('mistoForma2').value;
+      const temDinheiro = f1 === 'DINHEIRO' || f2 === 'DINHEIRO';
+      document.getElementById('mistoTrocoWrap').classList.toggle('hidden', !temDinheiro);
+      if (temDinheiro) {
+        const valorDinheiro = (f1 === 'DINHEIRO' ? v1 : 0) + (f2 === 'DINHEIRO' ? v2 : 0);
+        const rec = parseFloat(document.getElementById('mistoRecebidoDinheiro').value) || 0;
+        document.getElementById('mistoTrocoValor').textContent = fmtBRL(rec > valorDinheiro ? rec - valorDinheiro : 0);
+      }
+    }
+
+    function calcularTroco() {
+      const total = getTotalComDesconto();
+      const rec = parseFloat(document.getElementById('valorRecebido').value) || 0;
+      document.getElementById('valorTroco').textContent = fmtBRL(rec > total ? rec - total : 0);
+    }
+
+    function montarResumoWhatsApp() {
+      const client = (document.getElementById('inputNomeCliente').value || '').trim() || 'Cliente não informado';
+      const sub = getTotalCarrinho();
+      const desc = getDescontoValor();
+      const total = getTotalComDesconto();
+      let pgTexto = labelMetodo(formaPagamento);
+      if (formaPagamento === 'CREDITO') {
+        const n = parseInt(document.getElementById('selectParcelas').value, 10) || 1;
+        pgTexto = `Crédito ${n}x de ${fmtBRL(total / n)}`;
+      } else if (formaPagamento === 'MISTO') {
+        const f1 = document.getElementById('mistoForma1').value;
+        const f2 = document.getElementById('mistoForma2').value;
+        const v1 = parseFloat(document.getElementById('mistoValor1').value) || 0;
+        const v2 = parseFloat(document.getElementById('mistoValor2').value) || 0;
+        pgTexto = `Misto (${labelMetodo(f1)}: ${fmtBRL(v1)} + ${labelMetodo(f2)}: ${fmtBRL(v2)})`;
+      }
+      const linhas = state.cart.map(i => `• ${i.qty}x ${i.name} — ${fmtBRL(i.price * i.qty)}`).join('\n');
+      const descLinha = desc > 0 ? `\nSubtotal: ${fmtBRL(sub)}\nDesconto: - ${fmtBRL(desc)}` : '';
+      return `Brasil Variedades\nCliente: ${client}\nPagamento: ${pgTexto}\n${linhas}${descLinha}\nTotal: ${fmtBRL(total)}`;
+    }
+
+    function copiarResumoWhatsApp() {
+      const texto = montarResumoWhatsApp();
+      const ta = document.createElement('textarea');
+      ta.value = texto;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      showToast('Resumo copiado para o WhatsApp!');
+    }
+
+    function gerarPDFVendaObj(venda) {
+      try {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          showToast('Biblioteca de PDF carregando...');
+          return;
+        }
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const pageW = doc.internal.pageSize.getWidth();
+
+        // Cabeçalho personalizado Brasil Variedades
+        doc.setFillColor(255, 209, 0); // Amarelo ouro
+        doc.rect(0, 0, pageW, 30, 'F');
+        doc.setFillColor(0, 158, 56); // Faixa verde
+        doc.rect(0, 30, pageW, 3, 'F');
+
+        doc.setTextColor(0, 125, 44);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(20);
+        doc.text('BRASIL VARIEDADES', 15, 15);
+        doc.setFontSize(10);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(30, 41, 59);
+        doc.text('Resumo da Venda / Comprovante Não Fiscal', 15, 22);
+
+        if (venda.id) {
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(12);
+          doc.text(`Venda #${venda.id}`, pageW - 15, 15, { align: 'right' });
+        }
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        doc.text(venda.createdAt || formatNow(), pageW - 15, 22, { align: 'right' });
+
+        // Dados da venda
+        let y = 44;
+        doc.setFontSize(10);
+        doc.setTextColor(15, 23, 42);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Cliente:', 15, y);
+        doc.setFont('helvetica', 'normal');
+        doc.text(venda.client || 'Cliente não informado', 33, y);
+
+        y += 6;
+        doc.setFont('helvetica', 'bold');
+        doc.text('Pagamento:', 15, y);
+        doc.setFont('helvetica', 'normal');
+        let pgDesc = labelMetodo(venda.method);
+        if (venda.method === 'CREDITO' && venda.parcelas > 1) {
+          pgDesc += ` (${venda.parcelas}x de ${fmtBRL(venda.total / venda.parcelas)})`;
+        } else if (venda.method === 'MISTO' && venda.mistoPartes && venda.mistoPartes.length) {
+          pgDesc += ` — ${venda.mistoPartes.map(p => `${labelMetodo(p.method)}: ${fmtBRL(p.value)}`).join(' + ')}`;
+        }
+        doc.text(pgDesc, 39, y);
+
+        if (venda.dueDate) {
+          y += 6;
+          doc.setFont('helvetica', 'bold');
+          doc.text('Data combinada:', 15, y);
+          doc.setFont('helvetica', 'normal');
+          doc.text(fmtDataBR(venda.dueDate), 47, y);
+        }
+
+        // Tabela de itens
+        y += 10;
+        doc.setFillColor(233, 248, 238);
+        doc.rect(15, y, pageW - 30, 8, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.setTextColor(0, 125, 44);
+        doc.text('ITEM', 18, y + 5.5);
+        doc.text('QTD', 128, y + 5.5, { align: 'right' });
+        doc.text('UNIT.', 155, y + 5.5, { align: 'right' });
+        doc.text('SUBTOTAL', pageW - 18, y + 5.5, { align: 'right' });
+
+        y += 13;
+        doc.setTextColor(30, 41, 59);
+        doc.setFont('helvetica', 'normal');
+        let subtotalItens = 0;
+        (venda.items || []).forEach(it => {
+          const sub = Number(it.price || 0) * Number(it.qty || 0);
+          subtotalItens += sub;
+          doc.text(String(it.name || '').slice(0, 52), 18, y);
+          doc.text(String(it.qty), 128, y, { align: 'right' });
+          doc.text(fmtBRL(it.price), 155, y, { align: 'right' });
+          doc.text(fmtBRL(sub), pageW - 18, y, { align: 'right' });
+          doc.setDrawColor(226, 232, 240);
+          doc.line(15, y + 2, pageW - 15, y + 2);
+          y += 7;
+          if (y > 265) {
+            doc.addPage();
+            y = 20;
+          }
+        });
+
+        // Totais
+        y += 4;
+        if (venda.discount && venda.discount > 0) {
+          doc.setFontSize(10);
+          doc.text('Subtotal:', pageW - 55, y, { align: 'right' });
+          doc.text(fmtBRL(subtotalItens), pageW - 18, y, { align: 'right' });
+          y += 6;
+          doc.setTextColor(0, 125, 44);
+          doc.text('Desconto:', pageW - 55, y, { align: 'right' });
+          doc.text(`- ${fmtBRL(venda.discount)}`, pageW - 18, y, { align: 'right' });
+          y += 7;
+          doc.setTextColor(15, 23, 42);
+        }
+
+        doc.setFillColor(255, 249, 219);
+        doc.rect(pageW - 95, y - 5, 80, 11, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(12);
+        doc.text('TOTAL:', pageW - 58, y + 2.5, { align: 'right' });
+        doc.text(fmtBRL(venda.total), pageW - 18, y + 2.5, { align: 'right' });
+        y += 12;
+
+        if (venda.troco && venda.troco > 0) {
+          doc.setFontSize(9);
+          doc.setFont('helvetica', 'normal');
+          doc.text(`Troco devolvido: ${fmtBRL(venda.troco)}`, pageW - 18, y, { align: 'right' });
+          y += 6;
+        }
+        if (venda.status && venda.status !== 'paga') {
+          const falta = Math.max(0, Number(venda.total || 0) - Number(venda.paid || 0));
+          doc.setFontSize(9);
+          doc.setFont('helvetica', 'bold');
+          doc.setTextColor(185, 28, 28);
+          doc.text(`Saldo pendente: ${fmtBRL(falta)}`, pageW - 18, y, { align: 'right' });
+          doc.setTextColor(15, 23, 42);
+        }
+
+        // Rodapé
+        const footY = doc.internal.pageSize.getHeight() - 16;
+        doc.setDrawColor(226, 232, 240);
+        doc.line(15, footY - 4, pageW - 15, footY - 4);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.setTextColor(100, 116, 139);
+        doc.text('Brasil Variedades — Obrigado pela preferência!', pageW / 2, footY, { align: 'center' });
+        doc.text('Documento sem valor fiscal.', pageW / 2, footY + 4.5, { align: 'center' });
+
+        doc.save(`resumo-venda-${venda.id || 'brasil-variedades'}.pdf`);
+        showToast('PDF gerado com sucesso!');
+      } catch (e) {
+        showToast('Erro ao gerar PDF.');
+      }
+    }
+
+    function gerarPDFRascunho() {
+      const total = getTotalComDesconto();
+      const discount = getDescontoValor();
+      const client = (document.getElementById('inputNomeCliente').value || '').trim();
+      let parcelas = 1;
+      let mistoPartes = [];
+      let dueDate = '';
+      let troco = 0;
+
+      if (formaPagamento === 'DINHEIRO') {
+        const rec = parseFloat(document.getElementById('valorRecebido').value) || 0;
+        troco = rec > total ? Number((rec - total).toFixed(2)) : 0;
+      } else if (formaPagamento === 'CREDITO') {
+        parcelas = parseInt(document.getElementById('selectParcelas').value, 10) || 1;
+      } else if (formaPagamento === 'MISTO') {
+        mistoPartes = [
+          { method: document.getElementById('mistoForma1').value, value: parseFloat(document.getElementById('mistoValor1').value) || 0 },
+          { method: document.getElementById('mistoForma2').value, value: parseFloat(document.getElementById('mistoValor2').value) || 0 }
+        ];
+      } else if (formaPagamento === 'FIADO') {
+        dueDate = document.getElementById('inputDataFiado').value || '';
+      }
+
+      gerarPDFVendaObj({
+        id: 'orcamento',
+        client,
+        method: formaPagamento,
+        parcelas,
+        mistoPartes,
+        dueDate,
+        discount,
+        total,
+        paid: formaPagamento === 'FIADO' ? 0 : total,
+        troco,
+        status: formaPagamento === 'FIADO' ? 'aberta' : 'paga',
+        createdAt: formatNow(),
+        items: state.cart.map(i => ({ name: i.name, qty: i.qty, price: i.price }))
+      });
+    }
+
+    function gerarPDFPorId(id) {
+      const s = state.sales.find(x => x.id === id);
+      if (s) gerarPDFVendaObj(s);
+    }
+
+    function registrarVenda() {
+      const discount = getDescontoValor();
+      const total = getTotalComDesconto();
+      const client = (document.getElementById('inputNomeCliente').value || '').trim();
+      let troco = 0;
+      let parcelas = 1;
+      let mistoPartes = [];
+      let dueDate = '';
+
+      if (formaPagamento === 'DINHEIRO') {
+        const rec = parseFloat(document.getElementById('valorRecebido').value) || 0;
+        troco = rec > total ? Number((rec - total).toFixed(2)) : 0;
+      } else if (formaPagamento === 'CREDITO') {
+        parcelas = parseInt(document.getElementById('selectParcelas').value, 10) || 1;
+      } else if (formaPagamento === 'MISTO') {
+        const f1 = document.getElementById('mistoForma1').value;
+        const f2 = document.getElementById('mistoForma2').value;
+        const v1 = parseFloat(document.getElementById('mistoValor1').value) || 0;
+        const v2 = parseFloat(document.getElementById('mistoValor2').value) || 0;
+        if (Math.abs((v1 + v2) - total) > 0.05) return showToast('A soma do pagamento misto deve bater com o total.');
+        mistoPartes = [{ method: f1, value: v1 }, { method: f2, value: v2 }];
+        const valorDinheiro = mistoPartes.filter(p => p.method === 'DINHEIRO').reduce((a, b) => a + b.value, 0);
+        const rec = parseFloat(document.getElementById('mistoRecebidoDinheiro').value) || 0;
+        troco = rec > valorDinheiro ? Number((rec - valorDinheiro).toFixed(2)) : 0;
+      } else if (formaPagamento === 'FIADO') {
+        dueDate = document.getElementById('inputDataFiado').value || '';
+      }
+
+      state.cart.forEach(item => {
+        if (!item.avulso && item.productId) {
+          const p = state.products.find(x => x.id === item.productId);
+          if (p) p.stock = Math.max(0, p.stock - item.qty);
+        }
+      });
+
+      const nextId = Math.max(...state.sales.map(s => s.id), 1000) + 1;
+      state.sales.unshift({
+        id: nextId, client, method: formaPagamento,
+        parcelas, mistoPartes, dueDate, discount,
+        total,
+        paid: formaPagamento === 'FIADO' ? 0 : total,
+        payments: [],
+        troco, status: formaPagamento === 'FIADO' ? 'aberta' : 'paga',
+        createdAt: formatNow(),
+        items: state.cart.map(i => ({ name: i.name, qty: i.qty, price: i.price, avulso: !!i.avulso }))
+      });
+
+      state.cart = [];
+      saveState();
+      fecharModal('modalConfirmar');
+      renderAll();
+      showToast(`Venda #${nextId} registrada!`);
+    }
+
+    // HISTÓRICO
+    function setFiltroHistorico(f) {
+      filtroHistorico = f;
+      document.querySelectorAll('.filtro-btn').forEach(btn => {
+        const active = btn.dataset.filtro === f;
+        btn.className = active
+          ? 'filtro-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-[#009E38] text-white whitespace-nowrap'
+          : 'filtro-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 whitespace-nowrap';
+      });
+      renderHistorico();
+    }
+
+    function renderHistorico() {
+      const q = (document.getElementById('buscaHistorico').value || '').toLowerCase().trim();
+      const filtered = state.sales.filter(s => {
+        if (filtroHistorico === 'FIADO' && s.status === 'paga' && s.method !== 'FIADO') return false;
+        if (filtroHistorico !== 'TODAS' && filtroHistorico !== 'FIADO' && s.method !== filtroHistorico) return false;
+        if (!q) return true;
+        return (s.client || 'cliente não informado').toLowerCase().includes(q)
+          || String(s.id).includes(q)
+          || s.items.some(i => i.name.toLowerCase().includes(q));
+      });
+
+      document.getElementById('listaHistorico').innerHTML = filtered.length === 0
+        ? `<p class="text-sm text-slate-400 text-center py-6">Nenhuma venda encontrada.</p>`
+        : filtered.map(s => {
+          const falta = Math.max(0, s.total - s.paid);
+          const badge = s.status === 'paga'
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#E9F8EE] text-[#007D2C] border border-[#B8E6C6]">Paga</span>`
+            : `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#FFF9DB] text-amber-900 border border-[#F7C600]">Falta ${fmtBRL(falta)}</span>`;
+          return `
+            <button onclick="openDetalhesModal(${s.id})" class="w-full text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-between gap-2 transition-all">
+              <div class="min-w-0">
+                <p class="text-sm font-extrabold text-slate-900 truncate">#${s.id} • ${s.client || 'Cliente não informado'}</p>
+                <p class="text-xs text-slate-500 mt-0.5">${s.createdAt} • ${labelMetodo(s.method)}${s.discount ? ` • Desc. ${fmtBRL(s.discount)}` : ''}</p>
+              </div>
+              <div class="text-right shrink-0 space-y-1">
+                <p class="text-sm font-extrabold text-slate-900 tabular-nums">${fmtBRL(s.total)}</p>
+                ${badge}
+              </div>
+            </button>
+          `;
+        }).join('');
+    }
+
+    function openDetalhesModal(id) {
+      const s = state.sales.find(x => x.id === id);
+      if (!s) return;
+      detalhesVendaId = id;
+      const falta = Math.max(0, s.total - s.paid);
+      document.getElementById('detalhesTitulo').textContent = `Venda #${s.id} — ${s.client || 'Cliente não informado'}`;
+      const mistoInfo = (s.mistoPartes && s.mistoPartes.length)
+        ? `<p class="text-xs text-slate-600"><strong>Misto:</strong> ${s.mistoPartes.map(p => `${labelMetodo(p.method)} ${fmtBRL(p.value)}`).join(' + ')}</p>`
+        : '';
+      document.getElementById('detalhesConteudo').innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1 text-xs">
+          ${s.items.map(i => `<div class="flex justify-between"><span>${i.qty}x ${i.name}</span><span class="font-bold">${fmtBRL(i.price * i.qty)}</span></div>`).join('')}
+        </div>
+        <div class="space-y-1 text-xs text-slate-600">
+          <p><strong>Data:</strong> ${s.createdAt}</p>
+          <p><strong>Pagamento:</strong> ${labelMetodo(s.method)}${s.parcelas > 1 ? ` (${s.parcelas}x)` : ''}</p>
+          ${mistoInfo}
+          ${s.discount ? `<p><strong>Desconto aplicado:</strong> ${fmtBRL(s.discount)}</p>` : ''}
+          ${s.dueDate ? `<p><strong>Data combinada:</strong> ${fmtDataBR(s.dueDate)}</p>` : ''}
+          ${s.troco > 0 ? `<p><strong>Troco:</strong> ${fmtBRL(s.troco)}</p>` : ''}
+        </div>
+        <div class="flex justify-between text-base font-extrabold border-t border-slate-100 pt-2">
+          <span>Total</span><span>${fmtBRL(s.total)}</span>
+        </div>
+        <button type="button" onclick="gerarPDFPorId(${s.id})" class="w-full min-h-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-extrabold">
+          Gerar Resumo em PDF
+        </button>
+        ${s.status !== 'paga' ? `
+          <div class="p-3 rounded-xl bg-[#FFF9DB] border border-[#F7C600] space-y-2">
+            <p class="text-xs font-extrabold text-amber-900">Receber pagamento (falta ${fmtBRL(falta)})</p>
+            <input id="valorBaixa" type="number" step="0.01" value="${falta.toFixed(2)}" class="w-full min-h-[42px] px-3 rounded-xl border border-[#F7C600] bg-white text-sm font-extrabold" />
+            <select id="metodoBaixa" class="w-full min-h-[42px] px-3 rounded-xl border border-[#F7C600] bg-white text-xs font-bold">
+              <option value="DINHEIRO">Dinheiro</option>
+              <option value="PIX">Pix</option>
+              <option value="DEBITO">Débito</option>
+              <option value="CREDITO">Crédito</option>
+            </select>
+            <button onclick="confirmarRecebimento()" class="w-full min-h-[44px] rounded-xl bg-[#009E38] text-white text-xs font-extrabold">Confirmar Recebimento</button>
+          </div>
+        ` : ''}
+      `;
+      abrirModal('modalDetalhes');
+    }
+
+    function confirmarRecebimento() {
+      const s = state.sales.find(x => x.id === detalhesVendaId);
+      if (!s) return;
+      const val = parseFloat(document.getElementById('valorBaixa').value);
+      const method = document.getElementById('metodoBaixa').value;
+      const falta = Math.max(0, s.total - s.paid);
+      if (!val || val <= 0) return showToast('Valor inválido.');
+      const applied = Math.min(val, falta);
+      s.paid = Number((s.paid + applied).toFixed(2));
+      if (!s.payments) s.payments = [];
+      s.payments.push({ method, value: applied });
+      s.status = s.paid >= s.total ? 'paga' : 'parcial';
+      saveState();
+      fecharModal('modalDetalhes');
+      renderAll();
+      showToast(s.status === 'paga' ? `Conta #${s.id} quitada!` : `Recebido ${fmtBRL(applied)}.`);
+    }
+
+    // ESTOQUE (LIMPO, APENAS BOTÃO EDITAR)
+    function renderEstoque() {
+      const q = (document.getElementById('buscaEstoque').value || '').toLowerCase().trim();
+      const filtered = state.products.filter(p => !q || p.name.toLowerCase().includes(q) || (p.aliases || '').toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
+      document.getElementById('listaEstoque').innerHTML = filtered.length === 0
+        ? `<p class="text-sm text-slate-400 text-center py-6">Nenhum produto encontrado.</p>`
+        : filtered.map(p => `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-3">
+            <div class="min-w-0 space-y-0.5">
+              <div class="flex items-center gap-2">
+                <p class="text-sm font-extrabold text-slate-900 truncate">${p.name}</p>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${p.stock <= p.min ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-[#E9F8EE] text-[#007D2C] border border-[#B8E6C6]'}">${p.stock} un.</span>
+              </div>
+              <p class="text-xs text-slate-500">${p.category}</p>
+              <div class="flex items-center flex-wrap gap-x-3 gap-y-0.5 text-xs text-slate-600 pt-0.5">
+                <span>Custo: <strong>${fmtBRL(p.cost)}</strong></span>
+                <span>Varejo: <strong class="text-slate-900">${fmtBRL(p.price)}</strong></span>
+                ${p.wholesalePrice ? `<span>Atacado: <strong class="text-[#007D2C]">${fmtBRL(p.wholesalePrice)}</strong></span>` : ''}
+              </div>
+            </div>
+            <button onclick="openProdutoModal(${p.id})" class="min-h-[42px] px-4 rounded-xl bg-[#009E38] hover:bg-[#00B046] text-white text-xs font-extrabold whitespace-nowrap shrink-0">
+              Editar
+            </button>
+          </div>
+        `).join('');
+    }
+
+    function openProdutoModal(id) {
+      editandoProdutoId = id;
+      document.getElementById('prodModalTitulo').textContent = id ? 'Editar Produto' : 'Novo Produto';
+      if (id) {
+        const p = state.products.find(x => x.id === id);
+        if (!p) return;
+        document.getElementById('prodNome').value = p.name;
+        document.getElementById('prodApelidos').value = p.aliases || '';
+        document.getElementById('prodCategoria').value = p.category;
+        document.getElementById('prodCusto').value = p.cost || '';
+        document.getElementById('prodPreco').value = p.price;
+        document.getElementById('prodPrecoAtacado').value = p.wholesalePrice || '';
+        document.getElementById('prodEstoque').value = p.stock;
+        document.getElementById('prodMinimo').value = p.min;
+      } else {
+        document.getElementById('prodNome').value = '';
+        document.getElementById('prodApelidos').value = '';
+        document.getElementById('prodCategoria').value = 'Variedades / Outros';
+        document.getElementById('prodCusto').value = '';
+        document.getElementById('prodPreco').value = '';
+        document.getElementById('prodPrecoAtacado').value = '';
+        document.getElementById('prodEstoque').value = '10';
+        document.getElementById('prodMinimo').value = '5';
+      }
+      abrirModal('modalProduto');
+    }
+
+    function salvarProduto() {
+      const name = (document.getElementById('prodNome').value || '').trim();
+      const price = parseFloat(document.getElementById('prodPreco').value);
+      if (!name || isNaN(price) || price <= 0) return showToast('Preencha nome e preço.');
+      const data = {
+        name,
+        aliases: (document.getElementById('prodApelidos').value || '').trim(),
+        category: document.getElementById('prodCategoria').value,
+        cost: parseFloat(document.getElementById('prodCusto').value) || 0,
+        price,
+        wholesalePrice: parseFloat(document.getElementById('prodPrecoAtacado').value) || 0,
+        stock: parseInt(document.getElementById('prodEstoque').value, 10) || 0,
+        min: parseInt(document.getElementById('prodMinimo').value, 10) || 0
+      };
+      if (editandoProdutoId) {
+        const p = state.products.find(x => x.id === editandoProdutoId);
+        if (p) Object.assign(p, data);
+        showToast('Produto atualizado!');
+      } else {
+        state.products.push({ id: Date.now(), ...data });
+        showToast('Produto cadastrado!');
+      }
+      saveState();
+      fecharModal('modalProduto');
+      renderAll();
+    }
+
+    // RESUMO
+    let chartPagamentosInstance = null;
+    let chartTopProdutosInstance = null;
+
+    function getSaleMonthKey(s) {
+      if (s.dateISO && /^\d{4}-\d{2}/.test(s.dateISO)) return s.dateISO.slice(0, 7);
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function formatMonthLabel(ym) {
+      const [y, m] = ym.split('-');
+      const nomes = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+      return `${nomes[Number(m) - 1] || m}/${y}`;
+    }
+
+    function calcSaleProfit(s) {
+      let custoTotal = 0;
+      (s.items || []).forEach(it => {
+        const nomeLimpo = String(it.name || '').replace(' (Atacado)', '').trim();
+        const prod = state.products.find(p => p.id === it.productId || p.name === nomeLimpo);
+        const custoUnit = prod ? Number(prod.cost || 0) : 0;
+        custoTotal += custoUnit * Number(it.qty || 0);
+      });
+      return Number((Number(s.total || 0) - custoTotal).toFixed(2));
+    }
+
+    function renderResumo() {
+      const totais = { DINHEIRO: 0, PIX: 0, DEBITO: 0, CREDITO: 0, FIADO: 0 };
+      let totalRecebido = 0;
+
+      const now = new Date();
+      const mesAtual = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const anoAtual = String(now.getFullYear());
+      let lucroMes = 0;
+      let lucroAno = 0;
+
+      state.sales.forEach(s => {
+        const mk = getSaleMonthKey(s);
+        const profit = calcSaleProfit(s);
+        if (mk === mesAtual) lucroMes += profit;
+        if (mk.startsWith(anoAtual)) lucroAno += profit;
+
+        if (s.method === 'MISTO' && Array.isArray(s.mistoPartes) && s.mistoPartes.length) {
+          s.mistoPartes.forEach(p => {
+            if (totais[p.method] !== undefined) totais[p.method] += Number(p.value || 0);
+            totalRecebido += Number(p.value || 0);
+          });
+        } else if (s.method === 'FIADO') {
+          const falta = Math.max(0, s.total - s.paid);
+          totais.FIADO += falta;
+          if (Array.isArray(s.payments) && s.payments.length) {
+            s.payments.forEach(p => {
+              if (totais[p.method] !== undefined) totais[p.method] += Number(p.value || 0);
+              totalRecebido += Number(p.value || 0);
+            });
+          } else if (s.paid > 0) {
+            totalRecebido += s.paid;
+          }
+        } else {
+          if (totais[s.method] !== undefined) totais[s.method] += Number(s.paid || 0);
+          totalRecebido += Number(s.paid || 0);
+        }
+      });
+
+      const qtdVendas = state.sales.length;
+      const totalVendido = state.sales.reduce((acc, s) => acc + Number(s.total || 0), 0);
+      const ticketMedio = qtdVendas > 0 ? totalVendido / qtdVendas : 0;
+
+      document.getElementById('resumoTotalRecebido').textContent = fmtBRL(totalRecebido);
+      document.getElementById('resumoTotalFiado').textContent = fmtBRL(totais.FIADO);
+      if (document.getElementById('resumoLucroMes')) document.getElementById('resumoLucroMes').textContent = fmtBRL(lucroMes);
+      if (document.getElementById('resumoLucroAno')) document.getElementById('resumoLucroAno').textContent = fmtBRL(lucroAno);
+      if (document.getElementById('resumoQtdVendas')) document.getElementById('resumoQtdVendas').textContent = qtdVendas;
+      if (document.getElementById('resumoTicketMedio')) document.getElementById('resumoTicketMedio').textContent = fmtBRL(ticketMedio);
+
+      // Popular seletor de meses para o Top Produtos
+      const selMes = document.getElementById('filtroMesTopProdutos');
+      const mesesSet = new Set([mesAtual]);
+      state.sales.forEach(s => mesesSet.add(getSaleMonthKey(s)));
+      const mesesOrdenados = [...mesesSet].sort().reverse();
+      let mesSelecionado = mesAtual;
+      if (selMes) {
+        const valorAnterior = selMes.value;
+        selMes.innerHTML = `<option value="TODOS">Todos os meses</option>` + mesesOrdenados.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('');
+        mesSelecionado = (valorAnterior && (valorAnterior === 'TODOS' || mesesSet.has(valorAnterior))) ? valorAnterior : mesAtual;
+        selMes.value = mesSelecionado;
+      }
+
+      const linhasResumo = [
+        { k: 'DINHEIRO', label: 'Dinheiro' },
+        { k: 'PIX', label: 'Pix' },
+        { k: 'DEBITO', label: 'Cartão de Débito' },
+        { k: 'CREDITO', label: 'Cartão de Crédito' },
+        { k: 'FIADO', label: 'Fiado / A receber' }
+      ];
+      document.getElementById('resumoPagamentos').innerHTML = linhasResumo.map(item =>
+        item.k === 'FIADO'
+          ? `<button type="button" onclick="abrirModalFiado()" class="w-full flex items-center justify-between py-2.5 px-2 -mx-2 rounded-xl hover:bg-[#FFF9DB] border-b border-slate-100 last:border-0 transition-all text-left"><span class="font-extrabold text-[#007D2C] underline decoration-dotted">Fiado / A receber</span><span class="font-extrabold text-slate-900 tabular-nums">${fmtBRL(totais[item.k])} →</span></button>`
+          : `<div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0"><span class="font-bold text-slate-700">${item.label}</span><span class="font-extrabold text-slate-900 tabular-nums">${fmtBRL(totais[item.k])}</span></div>`
+      ).join('');
+
+      // Renderizar gráficos Chart.js
+      if (typeof Chart !== 'undefined') {
+        const ctxPg = document.getElementById('chartPagamentos');
+        if (ctxPg) {
+          if (chartPagamentosInstance) chartPagamentosInstance.destroy();
+          chartPagamentosInstance = new Chart(ctxPg, {
+            type: 'doughnut',
+            data: {
+              labels: ['Dinheiro', 'Pix', 'Débito', 'Crédito', 'Fiado'],
+              datasets: [{
+                data: [totais.DINHEIRO, totais.PIX, totais.DEBITO, totais.CREDITO, totais.FIADO],
+                backgroundColor: ['#009E38', '#00B046', '#16A34A', '#334155', '#FFD100'],
+                borderWidth: 2,
+                borderColor: '#f8fafc'
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11, weight: 'bold' } } },
+                tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${fmtBRL(ctx.parsed)}` } }
+              },
+              cutout: '62%'
+            }
+          });
+        }
+
+        const mapaProdutos = {};
+        state.sales
+          .filter(s => mesSelecionado === 'TODOS' || getSaleMonthKey(s) === mesSelecionado)
+          .forEach(s => {
+            (s.items || []).forEach(it => {
+              const nome = String(it.name || 'Item').replace(' (Atacado)', '');
+              mapaProdutos[nome] = (mapaProdutos[nome] || 0) + (Number(it.price || 0) * Number(it.qty || 0));
+            });
+          });
+        const top = Object.entries(mapaProdutos).sort((a, b) => b[1] - a[1]).slice(0, 5);
+        const fullNames = top.length ? top.map(([nome]) => nome) : ['Sem vendas'];
+        const ctxProd = document.getElementById('chartTopProdutos');
+        if (ctxProd) {
+          if (chartTopProdutosInstance) chartTopProdutosInstance.destroy();
+          chartTopProdutosInstance = new Chart(ctxProd, {
+            type: 'bar',
+            data: {
+              labels: top.length ? top.map(([nome]) => nome.length > 16 ? nome.slice(0, 16) + '…' : nome) : ['Sem vendas'],
+              datasets: [{
+                label: 'Faturamento',
+                data: top.length ? top.map(([, val]) => Number(val.toFixed(2))) : [0],
+                backgroundColor: '#009E38',
+                borderRadius: 6
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              indexAxis: 'y',
+              onClick: (event, elements) => {
+                if (elements && elements.length > 0 && top.length > 0) {
+                  const idx = elements[0].index;
+                  const nomeCompleto = fullNames[idx];
+                  const valor = top[idx][1];
+                  showToast(`${nomeCompleto} — ${fmtBRL(valor)}`);
+                }
+              },
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    title: (items) => (items && items.length) ? fullNames[items[0].dataIndex] : '',
+                    label: (ctx) => fmtBRL(ctx.parsed.x)
+                  }
+                }
+              },
+              scales: {
+                x: { ticks: { font: { size: 10 }, callback: (v) => 'R$ ' + v }, grid: { color: '#e2e8f0' } },
+                y: { ticks: { font: { size: 10, weight: 'bold' } }, grid: { display: false } }
+              }
+            }
+          });
+        }
+      }
+    }
+
+    function abrirModalFiado() {
+      const pendentes = state.sales.filter(s => s.status !== 'paga');
+      const totalAberto = pendentes.reduce((a, s) => a + Math.max(0, s.total - s.paid), 0);
+      document.getElementById('modalFiadoSub').textContent = `${pendentes.length} conta(s) em aberto • Total ${fmtBRL(totalAberto)}`;
+      document.getElementById('listaFiadoModal').innerHTML = pendentes.length === 0
+        ? `<p class="text-sm text-slate-400 text-center py-8">Nenhuma pessoa devendo no momento.</p>`
+        : pendentes.map(s => {
+            const falta = Math.max(0, s.total - s.paid);
+            return `
+              <button type="button" onclick="fecharModal('modalFiado'); openDetalhesModal(${s.id});" class="w-full text-left p-3.5 rounded-xl bg-slate-50 hover:bg-[#FFF9DB] border border-slate-200 flex items-center justify-between gap-3 transition-all">
+                <div class="min-w-0">
+                  <p class="text-sm font-extrabold text-slate-900 truncate">${s.client || 'Cliente não informado'}</p>
+                  <p class="text-xs text-slate-600 mt-0.5">Combinado para: <strong>${fmtDataBR(s.dueDate)}</strong></p>
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="text-sm font-extrabold text-red-600 tabular-nums">${fmtBRL(falta)}</p>
+                  <p class="text-[10px] font-bold text-[#007D2C]">Ver / Baixar</p>
+                </div>
+              </button>
+            `;
+          }).join('');
+      abrirModal('modalFiado');
+    }
+
+    function renderAll() {
+      renderCategoriasVenda();
+      renderProdutosVenda();
+      renderCarrinho();
+      renderHistorico();
+      renderEstoque();
+      renderResumo();
+    }
+
+    window.onload = function () {
+      renderAll();
+    };
+  </script>
+</body>
+</html>
